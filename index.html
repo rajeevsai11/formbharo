@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#0c6b4f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23b6f34c'/><text x='50' y='68' font-size='54' text-anchor='middle'>📝</text></svg>">
 <style>
-:root{--bg:#f7f3ea;--paper:#fffdf7;--ink:#14213d;--muted:#5b6478;--line:#e6ddcb;--green:#0c6b4f;--green2:#0a5138;--saffron:#f59e0b;--red:#c2410c;--radius:20px;--shadow:0 10px 30px rgba(20,33,61,.08)}
+:root{--bg:#efe7d6;--paper:#fffaf0;--ink:#14213d;--muted:#5b6478;--line:#d8c9a8;--green:#0c6b4f;--green2:#0a5138;--saffron:#f59e0b;--red:#c2410c;--radius:20px;--shadow:0 12px 32px rgba(20,33,61,.14)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(900px 480px at 90% -10%,#fde68a55,transparent 60%),radial-gradient(800px 500px at -10% 0,#bbf7d055,transparent 55%),var(--bg);min-height:100vh}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(900px 480px at 90% -10%,#f59e0b33,transparent 60%),radial-gradient(800px 500px at -10% 0,#0c6b4f2e,transparent 55%),var(--bg);min-height:100vh}
 a{color:var(--green);text-decoration:none}
 nav{position:sticky;top:0;z-index:30;background:rgba(255,253,247,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 nav .in{max-width:1120px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
@@ -70,7 +70,7 @@ footer{max-width:1120px;margin:auto;padding:26px 18px 48px;color:var(--muted);li
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:640px){main{padding-top:16px}#workspace{padding:20px}.controls{top:63px}nav .muted{display:none}}
 </style></head><body>
-<nav><div class="in"><div class="logo"><div class="mark">📝</div>Form<span>Bharo</span></div><div class="sp"></div>
+<nav><div class="in"><div class="logo" onclick="goHome()" style="cursor:pointer" title="Home"><div class="mark">📝</div>Form<span>Bharo</span></div><div class="sp"></div>
 <span class="muted small">Sarkari jobs + form tools · free</span>
 <button onclick="setSection('jobs');openTool('govt-jobs')">Live Jobs →</button></div></nav>
 <main>
@@ -157,10 +157,10 @@ $('#search').addEventListener('input',renderGrid);
 
 function openTool(id){
  const t=TOOLS.find(x=>x.id===id),w=$('#workspace');w.style.display='block';
- w.innerHTML=`<div class="tag">${t.cat==='india'?'🇮🇳 India Forms':t.cat==='state'?'🗺️ Statewise':'🤖 AI Job'} · Runs in your browser · Nothing uploaded</div>
+ w.innerHTML=`<button class="ghost" onclick="goHome()">← Back to home</button><div class="tag" style="margin-top:14px">${t.cat==='india'?'🇮🇳 India Forms':t.cat==='state'?'🗺️ Statewise':'🤖 AI Job'} · Runs in your browser · Nothing uploaded</div>
  <h2>${t.icon} ${t.name}</h2><p class="muted">${t.desc}</p><div id="tool-body"></div>
- <p style="margin-top:18px"><button class="ghost" onclick="document.querySelector('#workspace').style.display='none'">Close tool</button></p>`;
- BUILDERS[id]($('#tool-body'));w.scrollIntoView({behavior:'smooth',block:'start'});
+ <p style="margin-top:18px"><button class="ghost" onclick="goHome()">← Back to home</button></p>`;
+ history.pushState(null,'','#tool-'+id);BUILDERS[id]($('#tool-body'));w.scrollIntoView({behavior:'smooth',block:'start'});
 }
 const fileField=(label,accept='image/*',multiple=false)=>`<div><label>${label}</label><input type="file" accept="${accept}" ${multiple?'multiple':''}></div>`;
 function resultBox(el){el.insertAdjacentHTML('beforeend','<div class="result"></div>');return el.querySelector('.result')}
@@ -757,7 +757,7 @@ BUILDERS['govt-jobs']=el=>{
     ['🤖 Auto-discovered — verify on official portal',j=>j.status==='auto'],['🔜 Upcoming / departmental',j=>j.status==='upcoming'||j.status==='dept']];
    groups.forEach(([name,fn])=>{const g=jobs.filter(fn);if(!g.length)return;
     const h=document.createElement('h3');h.textContent=`${name} (${g.length})`;list.append(h);
-    g.forEach(j=>list.append(card(j)))});
+    (name.startsWith('🤖')?g.slice(0,12):g).forEach(j=>list.append(card(j)));if(name.startsWith('🤖')&&g.length>12){const m=document.createElement('p');m.className='muted small';m.textContent='+ '+(g.length-12)+' more auto-discovered — search/filter to narrow.';list.append(m)}});
   }else jobs.forEach(j=>list.append(card(j)))};
  ['#jq','#jstate','#jlevel','#jsort','#jall'].forEach(s=>el.querySelector(s).addEventListener('input',render));
  renderBar();render();
@@ -813,6 +813,8 @@ function renderMySpace(){
   localStorage.setItem('fb-profile',JSON.stringify(pr));renderMySpace();openTool(b.dataset.tool)});
  localStorage.setItem('fb-lastvisit',new Date().toISOString().slice(0,10));
 }
+function goHome(){const w=$('#workspace');w.style.display='none';$('#search').value='';renderGrid();history.replaceState(null,'','#home');window.scrollTo({top:0,behavior:'smooth'})}
+window.addEventListener('hashchange',()=>{if(location.hash==='#home'||location.hash===''){$('#workspace').style.display='none'}});
 renderMySpace();
 
 setSection(section);
