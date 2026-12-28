@@ -1,1 +1,135 @@
-[{"cat":"Central","org":"UPSC","state":"All India","url":"https://upsc.gov.in/recruitment/recruitment-advertisement"},{"cat":"Central","org":"SSC","state":"All India","url":"https://ssc.gov.in/"},{"cat":"Bank","org":"IBPS","state":"All India","url":"https://www.ibps.in/"},{"cat":"Bank","org":"SBI","state":"All India","url":"https://sbi.co.in/web/careers"},{"cat":"State PSC","org":"APPSC","state":"Andhra Pradesh","url":"https://psc.ap.gov.in/"},{"cat":"State PSC","org":"TGPSC","state":"Telangana","url":"https://www.tgpsc.gov.in/"},{"cat":"State PSC","org":"TNPSC","state":"Tamil Nadu","url":"https://www.tnpsc.gov.in/"},{"cat":"State PSC","org":"Kerala PSC","state":"Kerala","url":"https://www.keralapsc.gov.in/"},{"cat":"State PSC","org":"UPPSC","state":"Uttar Pradesh","url":"https://uppsc.up.nic.in/"},{"cat":"Police","org":"UP Police Recruitment Board","state":"Uttar Pradesh","url":"https://uppbpb.gov.in/"},{"cat":"State PSC","org":"Bihar PSC","state":"Bihar","url":"https://bpsc.bihar.gov.in/"},{"cat":"State PSC","org":"MPPSC","state":"Madhya Pradesh","url":"https://mppsc.mp.gov.in/"},{"cat":"State PSC","org":"MPSC","state":"Maharashtra","url":"https://mpsc.gov.in/"},{"cat":"State PSC","org":"RPSC","state":"Rajasthan","url":"https://rpsc.rajasthan.gov.in/"},{"cat":"State PSC","org":"WBPSC","state":"West Bengal","url":"https://psc.wb.gov.in/"},{"cat":"State PSC","org":"Assam PSC","state":"Assam","url":"https://apsc.nic.in/"},{"cat":"State PSC","org":"UKSSSC","state":"Uttarakhand","url":"https://sssc.uk.gov.in/"},{"cat":"Central","org":"India Post","state":"All India","url":"https://www.indiapost.gov.in/"},{"cat":"Defence","org":"Indian Army","state":"All India","url":"https://joinindianarmy.nic.in/"},{"cat":"PSU","org":"BHEL","state":"All India","url":"https://www.bhel.com/"}]
+[
+ {
+  "cat": "Central",
+  "org": "UPSC",
+  "state": "All India",
+  "url": "https://upsc.gov.in/recruitment/recruitment-advertisement",
+  "alt": "https://upsc.gov.in/"
+ },
+ {
+  "cat": "Central",
+  "org": "SSC",
+  "state": "All India",
+  "url": "https://ssc.gov.in/",
+  "alt": "https://ssc.gov.in/home"
+ },
+ {
+  "cat": "Bank",
+  "org": "IBPS",
+  "state": "All India",
+  "url": "https://www.ibps.in/"
+ },
+ {
+  "cat": "Bank",
+  "org": "SBI",
+  "state": "All India",
+  "url": "https://sbi.co.in/web/careers",
+  "alt": "https://sbi.co.in/careers"
+ },
+ {
+  "cat": "State PSC",
+  "org": "APPSC",
+  "state": "Andhra Pradesh",
+  "url": "https://psc.ap.gov.in/",
+  "alt": "https://psc.ap.gov.in/Notifications.aspx"
+ },
+ {
+  "cat": "State PSC",
+  "org": "TGPSC",
+  "state": "Telangana",
+  "url": "https://www.tgpsc.gov.in/",
+  "alt": "https://www.tgpsc.gov.in/Notifications"
+ },
+ {
+  "cat": "State PSC",
+  "org": "TNPSC",
+  "state": "Tamil Nadu",
+  "url": "https://www.tnpsc.gov.in/",
+  "alt": "https://www.tnpsc.gov.in/english/notification.html"
+ },
+ {
+  "cat": "State PSC",
+  "org": "Kerala PSC",
+  "state": "Kerala",
+  "url": "https://www.keralapsc.gov.in/",
+  "alt": "https://www.keralapsc.gov.in/notifications"
+ },
+ {
+  "cat": "State PSC",
+  "org": "UPPSC",
+  "state": "Uttar Pradesh",
+  "url": "https://uppsc.up.nic.in/"
+ },
+ {
+  "cat": "Police",
+  "org": "UP Police Recruitment Board",
+  "state": "Uttar Pradesh",
+  "url": "https://uppbpb.gov.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "Bihar PSC",
+  "state": "Bihar",
+  "url": "https://bpsc.bihar.gov.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "MPPSC",
+  "state": "Madhya Pradesh",
+  "url": "https://mppsc.mp.gov.in/",
+  "alt": "https://mppsc.mp.gov.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "MPSC",
+  "state": "Maharashtra",
+  "url": "https://mpsc.gov.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "RPSC",
+  "state": "Rajasthan",
+  "url": "https://rpsc.rajasthan.gov.in/",
+  "alt": "https://rpsc.rajasthan.gov.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "WBPSC",
+  "state": "West Bengal",
+  "url": "https://psc.wb.gov.in/",
+  "alt": "https://psc.wb.gov.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "Assam PSC",
+  "state": "Assam",
+  "url": "https://apsc.nic.in/",
+  "alt": "https://apsc.nic.in/"
+ },
+ {
+  "cat": "State PSC",
+  "org": "UKSSSC",
+  "state": "Uttarakhand",
+  "url": "https://sssc.uk.gov.in/"
+ },
+ {
+  "cat": "Central",
+  "org": "India Post",
+  "state": "All India",
+  "url": "https://www.indiapost.gov.in/",
+  "alt": "https://www.indiapost.gov.in/VAS/Pages/Recruitment.aspx"
+ },
+ {
+  "cat": "Defence",
+  "org": "Indian Army",
+  "state": "All India",
+  "url": "https://joinindianarmy.nic.in/",
+  "alt": "https://joinindianarmy.nic.in/Authentication.aspx"
+ },
+ {
+  "cat": "PSU",
+  "org": "BHEL",
+  "state": "All India",
+  "url": "https://www.bhel.com/"
+ }
+]
