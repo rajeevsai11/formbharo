@@ -79,6 +79,7 @@ footer{max-width:1180px;margin:auto;padding:24px 18px 44px;color:var(--muted);li
 <span class="muted small">Sarkari jobs + form tools · free</span>
 <button onclick="setSection('jobs');openTool('govt-jobs')">Live Jobs →</button></div></nav>
 <main>
+<section id="myspace"></section>
 <div class="controls">
 <input id="search" type="search" aria-label="Search tools" placeholder="🔍 Search tools — signature, photo, age, jobs…">
 
@@ -686,7 +687,7 @@ fetch('jobs.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||!Array.isArray(d.jobs))return;
  const key=j=>(j.title+'|'+j.org).toLowerCase();const seen=new Set(GOVT_JOBS.map(key));
  d.jobs.forEach(j=>{if(!seen.has(key(j))){GOVT_JOBS.push(j);seen.add(key(j))}});
- window.__jobsUpdated=d.updated||'';
+ window.__jobsUpdated=d.updated||'';renderMySpace();
 }).catch(()=>{});
 const JOB_CATS=['All','Closing Soon','Central','State PSC','Police','Bank','Railway','Defence','PSU','Education','Court','Apprentice'];
 BUILDERS['govt-jobs']=el=>{
@@ -759,6 +760,59 @@ BUILDERS['govt-jobs']=el=>{
  ['#jq','#jstate','#jlevel','#jsort','#jall'].forEach(s=>el.querySelector(s).addEventListener('input',render));
  renderBar();render();
 };
+
+/* ---------- MY SPACE: user-specific, stored only in this browser ---------- */
+const LVL={'10th':1,'12th':2,'ITI':2,'Diploma':3,'Graduate':4,'BTech':4,'PG':5};
+const getProfile=()=>JSON.parse(localStorage.getItem('fb-profile')||'null');
+const daysTo=d=>{if(!d)return 999;const[y,m,dd]=d.split('-').map(Number);const t=new Date();return Math.round((new Date(y,m-1,dd)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+function eligibleFor(j,pr){if(!pr)return false;
+ const stateOk=j.state==='All India'||j.state===pr.state;
+ const lvlOk=(LVL[pr.level]||0)>=(LVL[j.level]||99);
+ return stateOk&&lvlOk}
+function renderMySpace(){
+ const el=$('#myspace'),pr=getProfile();
+ const lastVisit=localStorage.getItem('fb-lastvisit');
+ const open=GOVT_JOBS.filter(j=>j.status==='open'&&daysTo(j.last)>=0);
+ if(!pr){
+  el.innerHTML=`<div class="result" style="border:1px solid var(--lime)">
+   <b style="font-size:19px">👋 Apna space banao — sirf tumhare liye jobs</b><br>
+   <span class="muted">State, qualification, category batao. Phir har job par ✅ eligible / ❌ nahi, closing-soon alerts aur tumhara form pack — sab personal. Data sirf tumhare phone me, no sign-up.</span>
+   <div class="row" style="margin-top:12px">
+    <div><label>Naam</label><input id="p-name" placeholder="e.g. Ramesh"></div>
+    <div><label>State</label><select id="p-state">${[...new Set(GOVT_JOBS.map(j=>j.state).concat(['Andhra Pradesh','Telangana','Uttar Pradesh','Bihar','Maharashtra','Karnataka','Tamil Nadu','Kerala','West Bengal','Rajasthan','Madhya Pradesh','Gujarat','Punjab','Haryana','Delhi','Odisha','Assam','Jharkhand','Chhattisgarh','Uttarakhand','Himachal Pradesh']))].filter(x=>x!=='All India').sort().map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div><label>Qualification</label><select id="p-level"><option>10th</option><option>12th</option><option>ITI</option><option>Diploma</option><option selected>Graduate</option><option>BTech</option><option>PG</option></select></div>
+    <div><label>Category</label><select id="p-cat"><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option></select></div>
+   </div>
+   <button id="p-save">Mera space banao →</button></div>`;
+  el.querySelector('#p-save').onclick=()=>{
+   const prof={name:el.querySelector('#p-name').value.trim()||'Dost',state:el.querySelector('#p-state').value,
+    level:el.querySelector('#p-level').value,cat:el.querySelector('#p-cat').value,pack:{}};
+   localStorage.setItem('fb-profile',JSON.stringify(prof));renderMySpace()};
+  return;
+ }
+ const mine=open.filter(j=>eligibleFor(j,pr)).sort((a,b)=>daysTo(a.last)-daysTo(b.last));
+ const closing=mine.filter(j=>daysTo(j.last)<=7);
+ const newAuto=GOVT_JOBS.filter(j=>j.status==='auto'&&(!lastVisit||(j.found_on||'')>lastVisit)).length;
+ const packItems=[['photo','📸 Photo ready','exam-photo'],['sign','✍️ Signature ready','signature'],['cert','📋 Certificates','cert-checklist'],['age','🎂 Age check','age-check']];
+ const packDone=packItems.filter(([k])=>pr.pack&&pr.pack[k]).length;
+ el.innerHTML=`<div class="result" style="border:1px solid var(--lime)">
+  <b style="font-size:20px">👋 Namaste ${esc(pr.name)} — ${esc(pr.state)} · ${esc(pr.level)} · ${esc(pr.cat)}</b>
+  <button class="ghost" id="p-edit" style="float:right">Edit</button><br>
+  <span class="muted">✅ <b>${mine.length} jobs</b> tumhare liye open hain${closing.length?` · 🔥 <b>${closing.length} closing in 7 days</b>`:''}${newAuto?` · 🆕 ${newAuto} naye auto-discovered`:''} · 🎒 Form pack ${packDone}/4 ready</span>
+  <div style="margin:12px 0">${mine.slice(0,5).map(j=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+    ✅ <b>${esc(j.title)}</b> <span class="muted small">${esc(j.org)} · ${j.posts?j.posts.toLocaleString('en-IN')+' posts · ':''}${daysTo(j.last)<=3?'🔥 ':''}${daysTo(j.last)} days left</span>
+    <a href="${j.apply_url||('https://'+j.portal)}" target="_blank" rel="noopener"><button style="padding:6px 12px">Apply ↗</button></a></div>`).join('')||'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>'}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">${packItems.map(([k,label,tool])=>
+   `<button class="${pr.pack&&pr.pack[k]?'':'secondary'}" data-pack="${k}" data-tool="${tool}">${pr.pack&&pr.pack[k]?'✅':'⬜'} ${label}</button>`).join('')}
+   <button class="secondary" onclick="openTool('govt-jobs')">📢 Saare jobs dekho</button></div>
+  <span class="muted small">Pack item tap = tool khulega + ready mark hoga. Profile sirf is browser me hai.</span></div>`;
+ el.querySelector('#p-edit').onclick=()=>{localStorage.removeItem('fb-profile');renderMySpace()};
+ el.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{
+  pr.pack=pr.pack||{};pr.pack[b.dataset.pack]=true;
+  localStorage.setItem('fb-profile',JSON.stringify(pr));renderMySpace();openTool(b.dataset.tool)});
+ localStorage.setItem('fb-lastvisit',new Date().toISOString().slice(0,10));
+}
+renderMySpace();
 
 setSection(section);
 </script>
