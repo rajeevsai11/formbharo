@@ -846,7 +846,7 @@ function goHome(){const w=$('#workspace');w.style.display='none';$('#search').va
 window.addEventListener('hashchange',()=>{if(location.hash==='#home'||location.hash===''){$('#workspace').style.display='none'}});
 renderMySpace();
 
-setSection(section);
-if(location.hash.startsWith('#tool-')){const tid=location.hash.slice(6);if(TOOLS.some(t=>t.id===tid))openTool(tid)}
+const __deep=location.hash;setSection(section);
+if(__deep.startsWith('#tool-')){const tid=__deep.slice(6);if(TOOLS.some(t=>t.id===tid))openTool(tid)}
 </script>
 </body></html>
