@@ -176,7 +176,7 @@ function openTool(id){
  w.innerHTML=`<button class="ghost" onclick="goHome()">← Back to home</button> <button class="ghost" onclick="shareTool('${id}')">🔗 Share tool</button><div class="tag" style="margin-top:14px">${t.cat==='india'?'🇮🇳 India Forms':t.cat==='state'?'🗺️ Statewise':'🤖 AI Job'} · Runs in your browser · Nothing uploaded</div>
  <h2>${t.icon} ${t.name}</h2><p class="muted">${t.desc}</p><div id="tool-body"></div>
  <p style="margin-top:18px"><button class="ghost" onclick="goHome()">← Back to home</button></p>`;
- history.pushState(null,'','#tool-'+id);BUILDERS[id]($('#tool-body'));w.scrollIntoView({behavior:'smooth',block:'start'});
+ history.pushState(null,'','#tool-'+id);if(BUILDERS[id])BUILDERS[id]($('#tool-body'));else $('#tool-body').textContent='Loading tool…';w.scrollIntoView({behavior:'smooth',block:'start'});
 }
 const MAX_FILE=25*1024*1024;
 function validateImageFile(f){if(!f)return 'Please choose an image first.';
@@ -710,7 +710,7 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#home'||location.h
 renderMySpace();
 
 const __deep=location.hash;setSection(section);
-if(__deep.startsWith('#tool-')){const tid=__deep.slice(6);if(TOOLS.some(t=>t.id===tid))openTool(tid)}
+if(__deep.startsWith('#tool-')){const tid=__deep.slice(6);const tryOpen=()=>{if(TOOLS.some(t=>t.id===tid)&&BUILDERS[tid])openTool(tid)};tryOpen();window.addEventListener('load',tryOpen)}
 </script>
 <script src="ai-tools.js"></script>
 </body></html>
