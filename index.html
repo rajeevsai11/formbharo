@@ -157,7 +157,7 @@ $('#search').addEventListener('input',renderGrid);
 
 function openTool(id){
  const t=TOOLS.find(x=>x.id===id),w=$('#workspace');w.style.display='block';
- w.innerHTML=`<button class="ghost" onclick="goHome()">← Back to home</button><div class="tag" style="margin-top:14px">${t.cat==='india'?'🇮🇳 India Forms':t.cat==='state'?'🗺️ Statewise':'🤖 AI Job'} · Runs in your browser · Nothing uploaded</div>
+ w.innerHTML=`<button class="ghost" onclick="goHome()">← Back to home</button> <button class="ghost" onclick="shareTool('${id}')">🔗 Share tool</button><div class="tag" style="margin-top:14px">${t.cat==='india'?'🇮🇳 India Forms':t.cat==='state'?'🗺️ Statewise':'🤖 AI Job'} · Runs in your browser · Nothing uploaded</div>
  <h2>${t.icon} ${t.name}</h2><p class="muted">${t.desc}</p><div id="tool-body"></div>
  <p style="margin-top:18px"><button class="ghost" onclick="goHome()">← Back to home</button></p>`;
  history.pushState(null,'','#tool-'+id);BUILDERS[id]($('#tool-body'));w.scrollIntoView({behavior:'smooth',block:'start'});
@@ -739,7 +739,12 @@ BUILDERS['govt-jobs']=el=>{
   const w=document.createElement('a');w.target='_blank';w.rel='noopener';
   w.href='https://wa.me/?text='+encodeURIComponent(`Sarkari job: ${j.title} — ${j.posts||''} posts, last date ${j.last?fmtDate(j.last):'TBA'}. Official apply: https://${j.portal} (via FormBharo)`);
   w.innerHTML='<button class="secondary">Share on WhatsApp</button>';
-  c.append(a,document.createTextNode(' '),b,document.createTextNode(' '),g,document.createTextNode(' '),w);return c};
+  const sv=document.createElement('button');sv.className='secondary';
+  sv.textContent=getSaved().includes(jobKey(j))?'⭐ Saved':'☆ Save job';
+  sv.onclick=()=>{sv.textContent=toggleSaveJob(j)?'⭐ Saved':'☆ Save job'};
+  const rm=document.createElement('button');rm.className='secondary';rm.textContent='📅 Reminder';
+  rm.onclick=()=>downloadICS(j);if(!j.last)rm.style.display='none';
+  c.append(a,document.createTextNode(' '),sv,document.createTextNode(' '),rm,document.createTextNode(' '),b,document.createTextNode(' '),g,document.createTextNode(' '),w);return c};
  const render=()=>{const q=el.querySelector('#jq').value.toLowerCase(),st=el.querySelector('#jstate').value,
    lv=el.querySelector('#jlevel').value,sort=el.querySelector('#jsort').value,showAll=el.querySelector('#jall').checked;
   let jobs=GOVT_JOBS.filter(j=>(showAll||j.status==='open')&&daysLeft(j.last)!==null?daysLeft(j.last)>=0||!j.last:true)
@@ -762,6 +767,22 @@ BUILDERS['govt-jobs']=el=>{
  ['#jq','#jstate','#jlevel','#jsort','#jall'].forEach(s=>el.querySelector(s).addEventListener('input',render));
  renderBar();render();
 };
+
+
+const jobKey=j=>(j.title+'|'+j.org).toLowerCase();
+const getSaved=()=>JSON.parse(localStorage.getItem('fb-saved-jobs')||'[]');
+function toggleSaveJob(j){let sv=getSaved();const k=jobKey(j);
+ sv=sv.includes(k)?sv.filter(x=>x!==k):[...sv,k];
+ localStorage.setItem('fb-saved-jobs',JSON.stringify(sv));renderMySpace();return sv.includes(k)}
+function downloadICS(j){if(!j.last)return;
+ const dt=j.last.replace(/-/g,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FormBharo//EN','BEGIN:VEVENT',
+ 'UID:'+dt+'-'+Math.abs([...jobKey(j)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))+'@formbharo',
+ 'DTSTART;VALUE=DATE:'+dt,'SUMMARY:Last date: '+j.title,
+ 'DESCRIPTION:Apply on official site: https://'+j.portal+' (via FormBharo)',
+ 'BEGIN:VALARM','TRIGGER:-P2D','ACTION:DISPLAY','DESCRIPTION:2 days left: '+j.title,'END:VALARM',
+ 'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ download(new Blob([ics],{type:'text/calendar'}),'formbharo-reminder.ics')}
 
 /* ---------- MY SPACE: user-specific, stored only in this browser ---------- */
 const LVL={'10th':1,'12th':2,'ITI':2,'Diploma':3,'Graduate':4,'BTech':4,'PG':5};
@@ -797,6 +818,8 @@ function renderMySpace(){
  const newAuto=GOVT_JOBS.filter(j=>j.status==='auto'&&(!lastVisit||(j.found_on||'')>lastVisit)).length;
  const packItems=[['photo','📸 Photo ready','exam-photo'],['sign','✍️ Signature ready','signature'],['cert','📋 Certificates','cert-checklist'],['age','🎂 Age check','age-check']];
  const packDone=packItems.filter(([k])=>pr.pack&&pr.pack[k]).length;
+ const savedJobs=GOVT_JOBS.filter(j=>getSaved().includes(jobKey(j))&&daysTo(j.last)>=0).sort((a,b)=>daysTo(a.last)-daysTo(b.last));
+ const savedHtml=savedJobs.length?'<div style="margin:14px 0"><b>⭐ Tumhare saved jobs</b>'+savedJobs.map(j=>'<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.2)">'+esc(j.title)+' <span class="muted small">'+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener"><button style="padding:5px 11px">Apply ↗</button></a></div>').join('')+'</div>':'';
  const mineHtml=mine.length?mine.slice(0,5).map(j=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)">✅ <b>'+esc(j.title)+'</b> <span class="muted small">'+esc(j.org)+' · '+(j.posts?j.posts.toLocaleString('en-IN')+' posts · ':'')+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener"><button style="padding:6px 12px">Apply ↗</button></a></div>').join('')+(mine.length>5?'<div class="muted small" style="padding:6px 0">+ '+(mine.length-5)+' aur eligible jobs — Saare jobs me dekho</div>':''):'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>';
  el.innerHTML=`<div class="result" style="border:1px solid var(--lime)">
   <b style="font-size:20px">👋 Namaste ${esc(pr.name)} — ${esc(pr.state)} · ${esc(pr.level)} · ${esc(pr.cat)}</b>
@@ -806,6 +829,7 @@ function renderMySpace(){
   <div style="display:flex;flex-wrap:wrap;gap:8px">${packItems.map(([k,label,tool])=>
    `<button class="${pr.pack&&pr.pack[k]?'':'secondary'}" data-pack="${k}" data-tool="${tool}">${pr.pack&&pr.pack[k]?'✅':'⬜'} ${label}</button>`).join('')}
    <button class="secondary" onclick="openTool('govt-jobs')">📢 Saare jobs dekho</button></div>
+  ${savedHtml}
   <span class="muted small">Pack item tap = tool khulega + ready mark hoga. Profile sirf is browser me hai.</span></div>`;
  el.querySelector('#p-edit').onclick=()=>{localStorage.removeItem('fb-profile');renderMySpace()};
  el.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{
@@ -813,10 +837,16 @@ function renderMySpace(){
   localStorage.setItem('fb-profile',JSON.stringify(pr));renderMySpace();openTool(b.dataset.tool)});
  localStorage.setItem('fb-lastvisit',new Date().toISOString().slice(0,10));
 }
+function shareTool(id){const url=location.origin+location.pathname+'#tool-'+id;
+ const t=TOOLS.find(x=>x.id===id);
+ if(navigator.share){navigator.share({title:'FormBharo — '+(t?t.name:id),url}).catch(()=>{})}
+ else copyText(url)}
+
 function goHome(){const w=$('#workspace');w.style.display='none';$('#search').value='';renderGrid();history.replaceState(null,'','#home');window.scrollTo({top:0,behavior:'smooth'})}
 window.addEventListener('hashchange',()=>{if(location.hash==='#home'||location.hash===''){$('#workspace').style.display='none'}});
 renderMySpace();
 
 setSection(section);
+if(location.hash.startsWith('#tool-')){const tid=location.hash.slice(6);if(TOOLS.some(t=>t.id===tid))openTool(tid)}
 </script>
 </body></html>
