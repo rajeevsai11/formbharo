@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FormBharo — Sarkari Form Bharo, Tension Khatm | Free Govt Job Tools</title>
-<meta name="description" content="FormBharo — live sarkari jobs auto-updated every 6 hours, exam photo/signature tools for all 28 states + 8 UTs, and an AI Career Kit. Free, no sign-up, files never uploaded.">
+<meta name="description" content="FormBharo — live sarkari jobs auto-updated every 6 hours, exam photo/signature tools for all 28 states + 8 UTs, Free, no sign-up, files never uploaded.">
 <meta property="og:title" content="FormBharo — Sarkari Form Bharo, Tension Khatm">
-<meta property="og:description" content="Live govt jobs + form-ready tools + AI career kit. Free. Private. Made for India.">
+<meta property="og:description" content="Live govt jobs + form-ready tools. Free. Private. Made for India.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://formbharo.vercel.app">
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23b6f34c'/><text x='50' y='68' font-size='54' text-anchor='middle'>📝</text></svg>">
@@ -76,35 +76,30 @@ footer{max-width:1180px;margin:auto;padding:24px 18px 44px;color:var(--muted);li
 @media(max-width:640px){.stats{display:grid;grid-template-columns:1fr 1fr}.kits{grid-template-columns:1fr}}{#workspace{padding:18px}.controls{top:61px}.controls button{padding:10px 12px}header{padding-top:36px}.navlink{display:none}}
 </style></head><body>
 <nav><div class="in"><div class="logo"><div class="mark">📝</div>Form<span>Bharo</span></div><div class="sp"></div>
-<a class="navlink" href="#jobs" onclick="setSection('jobs')">Sarkari Jobs</a><a class="navlink" href="#ai" onclick="setSection('ai')">AI Career Kit</a>
+<a class="navlink" href="#jobs" onclick="setSection('jobs')">Sarkari Jobs</a>
 <button onclick="setSection('jobs');openTool('govt-jobs')">Live Jobs →</button></div></nav>
 <header>
 <span class="badge"><i></i> Live · Auto-updated every 6 hours</span>
 <h1>Sarkari form bharo.<br><span class="grad">Tension khatm.</span></h1>
-<p class="sub">Every govt job, form-ready photo &amp; signature, age and certificate checks for all 28 states + 8 UTs — plus a separate AI Career Kit for SDE → AI Engineers. Free, no sign-up, and your files never leave your phone.</p>
+<p class="sub">Every govt job, form-ready photo &amp; signature, age and certificate checks for all 28 states + 8 UTs — free, no sign-up, and your files never leave your phone.</p>
 <div class="stats">
-<div class="stat"><b>29</b><span>free tools</span></div>
+<div class="stat"><b>17</b><span>free tools</span></div>
 <div class="stat"><b>36</b><span>states + UTs covered</span></div>
 <div class="stat"><b>6 hrs</b><span>auto job updates</span></div>
 <div class="stat"><b>₹0</b><span>no sign-up, no upload</span></div>
 </div>
 <div class="kits">
  <button id="kit-jobs" class="kit" onclick="setSection('jobs')">🇮🇳 Sarkari Job Kit<small>17 tools · Live govt jobs + SSC, UPSC, State PSC, Police, Teacher forms</small></button>
- <button id="kit-ai" class="kit secondary" onclick="setSection('ai')">🤖 AI Career Kit<small>12 tools · ATS, JD, tokens, RAG, prompts, CTC for SDE → AI Engineers</small></button>
 </div>
 </header>
 <main>
 <div class="controls">
-<input id="search" type="search" aria-label="Search tools" placeholder="🔍 Search tools — signature, ATS, token, CTC…">
+<input id="search" type="search" aria-label="Search tools" placeholder="🔍 Search tools — signature, photo, age, jobs…">
 
 </div>
 <section id="workspace"></section>
 <div class="grid" id="grid"></div>
 </main>
-<section class="creator"><div class="in"><div style="flex:1;min-width:260px">
-<h3>Built by Rajiv — AI Lead, MTech NIT 🇮🇳</h3>
-<p>I help SDEs transition to AI Engineer roles at @rajbuildswithai. FormBharo is my free toolkit for every aspirant filling sarkari forms and every engineer preparing for AI interviews. No ads, no sign-up — just kaam ki cheez.</p></div>
-<button onclick="setSection('ai')">Explore AI Career Kit →</button></div></section>
 <footer><b>Important:</b> Exam presets are indicative — always verify the exact size/KB in the official notification before submitting. Salary, tax and LLM-cost outputs are estimates with assumptions shown, not financial advice or live pricing. Sample text inside tools is labelled <span class="sample">SAMPLE</span> and is not saved. Only your ★ favourites are stored in this browser.</footer>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -141,18 +136,6 @@ const TOOLS=[
 {id:'id-sheet',cat:'india',icon:'🖨️',name:'ID Card A4 Print Sheet',desc:'Place Aadhaar/PAN front and back at true card size on A4.'},
 {id:'images-pdf',cat:'india',icon:'📄',name:'Images to PDF',desc:'Combine document photos into one PDF, locally. No upload.'},
 {id:'pii-mask',cat:'india',icon:'🛡️',name:'PII Masker',desc:'Draw boxes to black out Aadhaar, PAN, phone or account numbers.'},
-{id:'ats',cat:'ai',icon:'🎯',name:'ATS Keyword Checker',desc:'Compare your resume text against a JD and see missing skills.'},
-{id:'jd',cat:'ai',icon:'🔍',name:'JD Skill Extractor',desc:'Pull skills, experience, salary hints and red flags from a job post.'},
-{id:'token-cost',cat:'ai',icon:'🧮',name:'LLM Token + Cost Calculator',desc:'Estimate tokens and monthly API cost before you build.'},
-{id:'context',cat:'ai',icon:'🪟',name:'Context Window Visualizer',desc:'See how system prompt, history, RAG docs and output fill the window.'},
-{id:'rag',cat:'ai',icon:'🧩',name:'RAG Chunking Visualizer',desc:'Preview chunk size and overlap on your own text.'},
-{id:'embedding',cat:'ai',icon:'🧭',name:'Embedding Similarity Playground',desc:'Understand cosine similarity with a toy in-browser vector model.'},
-{id:'prompt',cat:'ai',icon:'💬',name:'Prompt Builder',desc:'Build a structured system prompt: role, task, context, constraints.'},
-{id:'json-schema',cat:'ai',icon:'{ }',name:'JSON Schema Generator',desc:'Paste sample JSON, get a schema for structured LLM outputs.'},
-{id:'ctc',cat:'ai',icon:'💰',name:'CTC → In-Hand Calculator',desc:'India salary estimate with PF, variable pay and new-regime tax.'},
-{id:'notice',cat:'ai',icon:'📅',name:'Notice Period Buyout',desc:'Calculate what an early release may cost you.'},
-{id:'linkedin',cat:'ai',icon:'💼',name:'LinkedIn Headline + Banner',desc:'Generate headline options and download a 1584×396 banner.'},
-{id:'interview',cat:'ai',icon:'🎤',name:'Interview Prep Generator',desc:'Turn a JD into skill-wise questions to practise.'},
 {id:'state-hub',cat:'state',icon:'🗺️',name:'State Hub — All 28 States + 8 UTs',desc:'Pick your state: PSC, official portal, language, exams and form checklist.'},
 {id:'state-presets',cat:'state',icon:'🏛️',name:'State PSC Photo + Signature',desc:'APPSC, TGPSC, TNPSC, KPSC, UPPSC, MPSC and more reference presets.'},
 {id:'age-check',cat:'state',icon:'🎂',name:'Age Eligibility Calculator',desc:'Age on cut-off date with category relaxation for state exams.'},
@@ -162,11 +145,11 @@ const TOOLS=[
 {id:'otr-checklist',cat:'state',icon:'🪪',name:'State OTR Profile Checklist',desc:'One Time Registration documents and steps for state PSC portals.'},
 {id:'reservation',cat:'state',icon:'⚖️',name:'Reservation Eligibility Guide',desc:'Home-state vs other-state reservation rules, explained simply.'}];
 let favs=JSON.parse(localStorage.getItem('jobkit-favs')||'[]'),filter='all';
-let section=location.hash==='#ai'?'ai':'jobs';
-const inSection=t=>section==='ai'?t.cat==='ai':(t.cat==='india'||t.cat==='state');
+let section='jobs';
+const inSection=t=>(t.cat==='india'||t.cat==='state');
 function setSection(sec){section=sec;filter='all';history.replaceState(null,'','#'+sec);
  document.querySelector('#kit-jobs').className='kit'+(sec==='jobs'?'':' secondary');
- document.querySelector('#kit-ai').className='kit'+(sec==='ai'?'':' secondary');
+ 
  document.querySelector('#workspace').style.display='none';renderFilters();renderGrid()}
 function renderFilters(){filter='all'}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('jobkit-favs',JSON.stringify(favs));renderGrid()}
