@@ -15,7 +15,8 @@ Keyword discovery NEVER yields `verified`: only human-curated entries are
 verified. Auto entries are `discovered` (no official link) or
 `pending_verification` (official link found, facts unconfirmed).
 """
-import json, re, hashlib, ssl, sys, urllib.request, urllib.parse
+import copy, json, re, hashlib, socket, ssl, sys, time, urllib.error, urllib.request, urllib.parse
+from datetime import datetime, timezone
 from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
@@ -30,6 +31,47 @@ SKIP = re.compile(r"result|answer key|admit card|cut.?off|merit list|score card|
                   r"interview schedule|document verification|waiting list|provisional", re.I)
 UA = {"Accept-Encoding": "identity", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-IN,en;q=0.9", "User-Agent": "FormBharoBot/1.0 (+https://india-ai-job-kit-raj-b44e.vercel.app; job-notice watcher)"}
 
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+def error_category(e):
+    if isinstance(e, urllib.error.HTTPError): return "http_error"
+    if isinstance(e,(TimeoutError,socket.timeout)): return "timeout"
+    if isinstance(e, ssl.SSLError): return "tls_error"
+    reason=getattr(e,"reason",e)
+    if isinstance(reason, socket.gaierror): return "dns_error"
+    if isinstance(reason,(TimeoutError,socket.timeout)): return "timeout"
+    if isinstance(reason, ssl.SSLError): return "tls_error"
+    if isinstance(e, urllib.error.URLError): return "connection_error"
+    if isinstance(e, ValueError): return "parse_error"
+    return "unknown_error"
+def failure_record(source, url, err, timestamp=None):
+    return {"source": source, "url": url,
+            "http_status": getattr(err,"code",None) if isinstance(err,urllib.error.HTTPError) else None,
+            "error_category": error_category(err),
+            "error": f"{type(err).__name__}: {err}"[:300],
+            "timestamp": timestamp or now_iso()}
+def stable_job_id(org, title, last=""):
+    """Stable id from org+title+last-date (normalised), not from URL."""
+    norm=re.sub(r"[^a-z0-9]+"," ",f"{org}|{title}|{last or ''}".lower()).strip()
+    return hashlib.sha1(norm.encode()).hexdigest()[:16]
+def validate_apply_url(job):
+    """(ok, issue). HTTPS + parseable host required; never invent a link."""
+    url=(job or {}).get("apply_url") or ""
+    if not url: return False, "missing"
+    try:
+        parts=urllib.parse.urlparse(url)
+    except Exception:
+        return False, "invalid"
+    if parts.scheme!="https": return False, "not_https"
+    if not parts.netloc or "." not in parts.netloc: return False, "invalid_host"
+    return True, ""
+def parse_links(html):
+    """Tolerant link extraction; invalid/empty HTML yields []."""
+    if not html or not isinstance(html,str): return []
+    p=Links()
+    try: p.feed(html)
+    except Exception: return []
+    return p.out
 class Links(HTMLParser):
     def __init__(self):
         super().__init__(); self.out = []; self.href = None; self.buf = []
@@ -43,20 +85,34 @@ class Links(HTMLParser):
             self.out.append((self.href, " ".join("".join(self.buf).split())))
             self.href = None
 
-def fetch(url, tries=3):
+CONNECT_TIMEOUT=10   # socket connect timeout (s); urllib applies one socket timeout
+READ_TIMEOUT=20      # socket read timeout (s) -- the larger of the two is passed
+MAX_TRIES=3
+def _is_transient(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code==429 or 500<=e.code<600
+    return isinstance(e,(urllib.error.URLError,TimeoutError,ConnectionError,socket.timeout,OSError))
+def fetch(url, tries=MAX_TRIES, sleep=time.sleep, opener=None):
+    """Retry transient failures only, exponential backoff 1s,2s (max 3 tries).
+    Non-transient HTTP errors (4xx except 429) raise immediately."""
     last=None
-    for _ in range(tries):
+    for attempt in range(max(1,tries)):
         try:
-            out=_fetch_once(url)
+            out=_fetch_once(url, opener=opener)
             if out: return out
-        except Exception as e: last=e
+            last=ValueError("empty response")
+        except Exception as e:
+            last=e
+            if not _is_transient(e): raise
+        if attempt < tries-1: sleep(2**attempt)
     if last: raise last
     return ""
-def _fetch_once(url):
+def _fetch_once(url, opener=None):
     req = urllib.request.Request(url, headers=UA)
     ctx = ssl.create_default_context()
     import http.client
-    with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
+    open_fn = opener or (lambda r: urllib.request.urlopen(r, timeout=max(CONNECT_TIMEOUT,READ_TIMEOUT), context=ctx))
+    with open_fn(req) as r:
         try:
             raw = r.read(2_000_000)
         except http.client.IncompleteRead as e:
@@ -139,6 +195,9 @@ def annotate_job(job, today=None, source_url=""):
     today=today or date.today().isoformat()
     link=job.get("apply_url") or (("https://"+job["portal"]) if job.get("portal") else "")
     job["official_domain"]=bool(job.get("official_domain")) or is_official_domain(link, source_url)
+    _ok,_issue=validate_apply_url(job)
+    job["apply_url_valid"]=_ok; job["apply_url_issue"]=_issue
+    job.setdefault("id", stable_job_id(job.get("org",""), job.get("title",""), job.get("last","")))
     ok,conf,reason=classify_notice(job.get("title",""))
     job["classification_confidence"]=conf
     job["classification_reason"]=reason
@@ -160,8 +219,10 @@ def annotate_job(job, today=None, source_url=""):
 def dedupe_jobs(jobs):
     """Dedupe by normalised title+org (and id). Curated beats auto."""
     rank={"open":0,"upcoming":1,"dept":1,"auto":2}
-    best={}; order=[]
+    best={}; order=[]; seen_ids=set()
     for j in jobs:
+        if j.get("id") and j["id"] in seen_ids and j.get("status")=="auto": continue
+        if j.get("id"): seen_ids.add(j["id"])
         k=re.sub(r"[^a-z0-9]+"," ",(j.get("title","")+"|"+j.get("org","")).lower()).strip()[:100]
         if k not in best:
             best[k]=j; order.append(k)
@@ -186,7 +247,7 @@ def fja_discovery(seen):
     for loc,title in pairs:
         loc=loc.strip(); title=re.sub(r"\s+"," ",title).strip()
         if not loc or not title or SKIP.search(title): continue
-        jid=hashlib.sha1(loc.encode()).hexdigest()[:12]
+        jid=stable_job_id("Check official notice",title,"")
         if jid in seen: continue
         seen.add(jid)
         posts=re.search(r"(\d[\d,]*)\s+Posts",title)
@@ -212,38 +273,60 @@ def fja_discovery(seen):
         if len(out)>=15: break
     return out
 
-def main():
-    data = json.loads(JOBS_FILE.read_text()) if JOBS_FILE.exists() else {"jobs": []}
-    jobs = data["jobs"]
-    seen = {j.get("id") for j in jobs}
-    today = date.today().isoformat()
+def build_output(prev, jobs, checked, total, failed, today=None, attempt_at=None):
+    """Health summary. A run with 0 sources checked is NOT a successful
+    refresh: last_success_at is preserved from prev, never advanced."""
+    today=today or date.today().isoformat()
+    attempt_at=attempt_at or now_iso()
+    return {
+        "updated": today,
+        "last_attempt_at": attempt_at,
+        "last_success_at": attempt_at if checked>0 else (prev or {}).get("last_success_at"),
+        "sources_checked": checked,
+        "sources_total": total,
+        "sources_failed": failed,
+        "jobs_verified": sum(1 for j in jobs if (j.get("verification_status") or verification_status_for(j,today))=="verified"),
+        "jobs_pending_verification": sum(1 for j in jobs if (j.get("verification_status") or verification_status_for(j,today))=="pending_verification"),
+        "jobs": jobs,
+    }
+def run_pipeline(sources, prev, fetcher=None, fja_fn=None, today=None, attempt_at=None):
+    """Pure-ish core (injectable fetcher for tests). Returns output dict.
+    Guarantees: curated preserved; if every source fails and nothing new was
+    found, existing jobs are kept byte-for-byte; valid data is never replaced
+    by an empty list."""
+    fetcher=fetcher or fetch
+    today=today or date.today().isoformat()
+    prev=prev or {"jobs":[]}
+    prev_jobs=prev.get("jobs") or []
+    jobs=copy.deepcopy(prev_jobs)
+    seen={j.get("id") for j in jobs}
     added, checked, failed = 0, 0, []
     from concurrent.futures import ThreadPoolExecutor
     def _get(src):
-        try: return src, fetch(src["url"]), None
+        try: return src, fetcher(src["url"]), None, src["url"]
         except Exception as e:
             if src.get("alt"):
-                try: return src, fetch(src["alt"]), None
-                except Exception: pass
-            return src, None, e
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        fetched=list(ex.map(_get,SOURCES))
-    for src,html,err in fetched:
+                try: return src, fetcher(src["alt"]), None, src["alt"]
+                except Exception as e2: return src, None, e2, src["alt"]
+            return src, None, e, src["url"]
+    if sources:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            fetched=list(ex.map(_get,sources))
+    else:
+        fetched=[]
+    for src,html,err,url in fetched:
         if err is not None:
-            failed.append(f'{src["org"]}: {type(err).__name__}'); continue
+            failed.append(failure_record(src.get("org","?"), url, err, attempt_at)); continue
         checked += 1
-        p = Links()
-        try: p.feed(html)
-        except Exception: continue
         count = 0
-        for href, text in p.out:
+        for href, text in parse_links(html):
             if count >= 8: break
             if not (12 <= len(text) <= 160): continue
             if not KEYWORDS.search(text) or SKIP.search(text): continue
             full = urllib.parse.urljoin(src["url"], href)
             if not full.startswith("http"): continue
-            if not is_official_domain(full, src["url"]): continue  # off-site non-official link: reject
-            jid = hashlib.sha1(full.encode()).hexdigest()[:12]
+            if not is_official_domain(full, src["url"]): continue
+            jid = stable_job_id(src["org"], text, extract_last_date(text))
             if jid in seen: continue
             seen.add(jid); count += 1; added += 1
             last,dc,basis=extract_last_date_with_confidence(text)
@@ -255,24 +338,33 @@ def main():
                 "last_date_confidence": dc, "last_date_basis": basis,
                 "note": f"Auto-discovered {today} from official site — verify posts, eligibility and last date on the portal."},
                 today=today, source_url=src["url"]))
-    try:
-        new_fja=fja_discovery(seen); jobs.extend(new_fja); added+=len(new_fja); checked+=1
-        print(f"freejobalert sitemap: +{len(new_fja)}")
-    except Exception as e:
-        failed.append(f"FreeJobAlert: {type(e).__name__}")
+    if fja_fn is not None:
+        try:
+            new_fja=fja_fn(seen); jobs.extend(new_fja); added+=len(new_fja)
+        except Exception as e:
+            failed.append(failure_record("FreeJobAlert", FJA_SITEMAP, e, attempt_at))
+    if checked==0 and added==0:
+        # Total failure: keep existing jobs untouched, only health fields move.
+        return build_output(prev, copy.deepcopy(prev_jobs), 0, len(sources), failed, today, attempt_at)
     jobs=dedupe_jobs(jobs)
     cutoff = (date.today() - timedelta(days=60)).isoformat()
     jobs = [j for j in jobs if j.get("status") != "auto" or j.get("found_on", today) >= cutoff]
-    # Refresh reliability fields for every entry (expiry, verification).
-    # Rejected noise is removed; expired stays, visibly labelled via
-    # verification_status='expired' (frontend also filters past last dates).
     jobs=[annotate_job(j,today=today) for j in jobs]
     jobs=[j for j in jobs if j["verification_status"]!="rejected"]
-    data = {"updated": today, "sources_checked": checked, "sources_total": len(SOURCES),
-            "sources_failed": failed, "jobs": jobs}
-    JOBS_FILE.write_text(json.dumps(data, indent=1, ensure_ascii=False))
-    print(f"checked {checked}/{len(SOURCES)} sources, added {added} new notices, total {len(jobs)} jobs")
-    if failed: print("failed:", "; ".join(failed))
+    if not jobs and prev_jobs:
+        jobs=copy.deepcopy(prev_jobs)  # never overwrite valid data with empty
+    return build_output(prev, jobs, checked, len(sources), failed, today, attempt_at)
+def main():
+    prev = json.loads(JOBS_FILE.read_text()) if JOBS_FILE.exists() else {"jobs": []}
+    data = run_pipeline(SOURCES, prev, fja_fn=fja_discovery)
+    tmp = JOBS_FILE.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False))
+    tmp.replace(JOBS_FILE)  # atomic: no half-written jobs.json
+    print(f"checked {data['sources_checked']}/{data['sources_total']} sources, "
+          f"verified {data['jobs_verified']}, pending {data['jobs_pending_verification']}, "
+          f"total {len(data['jobs'])} jobs, last_success_at={data['last_success_at']}")
+    for f in data["sources_failed"]:
+        print("failed:", f["source"], f["error_category"], f["http_status"], f["url"])
     return 0
 
 if __name__ == "__main__":

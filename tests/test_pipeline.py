@@ -71,3 +71,74 @@ class TestDedupe(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+import io, urllib.error
+SRC={"org":"UPSC","cat":"Central","state":"All India","url":"https://upsc.gov.in/"}
+CURATED={"title":"BHEL Trainee recruitment","org":"BHEL","status":"open","last":"2027-01-10","portal":"bhel.com"}
+def http_err(code):
+    return urllib.error.HTTPError("https://upsc.gov.in/",code,"err",{},io.BytesIO(b""))
+class TestFetchRetry(unittest.TestCase):
+    def test_http_404_not_retried(self):
+        calls=[]
+        def opener(req): calls.append(1); raise http_err(404)
+        with self.assertRaises(urllib.error.HTTPError):
+            sj.fetch("https://upsc.gov.in/",sleep=lambda s:None,opener=opener)
+        self.assertEqual(len(calls),1)
+    def test_http_503_retried_with_backoff(self):
+        calls=[]; sleeps=[]
+        def opener(req): calls.append(1); raise http_err(503)
+        with self.assertRaises(urllib.error.HTTPError):
+            sj.fetch("https://upsc.gov.in/",sleep=sleeps.append,opener=opener)
+        self.assertEqual(len(calls),3); self.assertEqual(sleeps,[1,2])
+    def test_timeout_category_and_retry(self):
+        calls=[]
+        def opener(req): calls.append(1); raise TimeoutError("timed out")
+        with self.assertRaises(TimeoutError):
+            sj.fetch("https://upsc.gov.in/",sleep=lambda s:None,opener=opener)
+        self.assertEqual(len(calls),3)
+        rec=sj.failure_record("UPSC","https://upsc.gov.in/",TimeoutError("t"),"2026-12-28T00:00:00+00:00")
+        self.assertEqual(rec["error_category"],"timeout"); self.assertIsNone(rec["http_status"])
+    def test_http_failure_record(self):
+        rec=sj.failure_record("UPSC","https://upsc.gov.in/",http_err(403),"2026-12-28T00:00:00+00:00")
+        self.assertEqual((rec["source"],rec["http_status"],rec["error_category"]),("UPSC",403,"http_error"))
+        self.assertEqual(rec["timestamp"],"2026-12-28T00:00:00+00:00")
+class TestParsingAndUrls(unittest.TestCase):
+    def test_invalid_html(self):
+        self.assertEqual(sj.parse_links(""),[]); self.assertEqual(sj.parse_links(None),[])
+        self.assertEqual(sj.parse_links("<<<not html>>>"),[])
+        self.assertEqual(sj.parse_links('<a href="/x">Recruitment notice</a>')[0][0],"/x")
+    def test_missing_and_invalid_apply_url(self):
+        self.assertEqual(sj.validate_apply_url({}),(False,"missing"))
+        self.assertEqual(sj.validate_apply_url({"apply_url":"http://upsc.gov.in/x"}),(False,"not_https"))
+        self.assertEqual(sj.validate_apply_url({"apply_url":"javascript:alert(1)"}),(False,"not_https"))
+        self.assertEqual(sj.validate_apply_url({"apply_url":"https://nodot/x"}),(False,"invalid_host"))
+        self.assertEqual(sj.validate_apply_url({"apply_url":"https://upsc.gov.in/x"}),(True,""))
+    def test_stable_id(self):
+        a=sj.stable_job_id("UPSC","Recruitment 2027","2027-01-10")
+        self.assertEqual(a,sj.stable_job_id("upsc","Recruitment  2027!","2027-01-10"))
+        self.assertNotEqual(a,sj.stable_job_id("UPSC","Recruitment 2027","2027-02-10"))
+class TestRunPipeline(unittest.TestCase):
+    TODAY="2026-12-28"; ATTEMPT="2026-12-28T15:00:00+00:00"
+    def test_all_sources_failing_preserves_curated(self):
+        prev={"jobs":[dict(CURATED)],"last_success_at":"2026-12-27T00:00:00+00:00"}
+        def fetcher(url): raise http_err(503)
+        out=sj.run_pipeline([SRC],prev,fetcher=fetcher,today=self.TODAY,attempt_at=self.ATTEMPT)
+        self.assertEqual(out["jobs"],prev["jobs"])  # untouched
+        self.assertEqual(out["sources_checked"],0); self.assertEqual(out["sources_total"],1)
+        self.assertEqual(out["last_success_at"],"2026-12-27T00:00:00+00:00")  # not advanced
+        self.assertEqual(out["last_attempt_at"],self.ATTEMPT)
+        self.assertEqual(out["sources_failed"][0]["error_category"],"http_error")
+        self.assertEqual(out["sources_failed"][0]["http_status"],503)
+    def test_success_health_fields_and_duplicate(self):
+        html='<a href="/notice">Advertisement recruitment 500 posts apply online last date 10-01-2027</a>'
+        prev={"jobs":[dict(CURATED)],"last_success_at":None}
+        out=sj.run_pipeline([SRC],prev,fetcher=lambda u:html,today=self.TODAY,attempt_at=self.ATTEMPT)
+        self.assertEqual(out["sources_checked"],1); self.assertEqual(out["last_success_at"],self.ATTEMPT)
+        self.assertEqual(out["jobs_verified"],1); self.assertEqual(out["jobs_pending_verification"],1)
+        self.assertEqual(len(out["jobs"]),2)
+        # rerun with same page: stable id dedupes, no duplicate added
+        out2=sj.run_pipeline([SRC],out,fetcher=lambda u:html,today=self.TODAY,attempt_at=self.ATTEMPT)
+        self.assertEqual(len(out2["jobs"]),2)
+    def test_expired_labelled_not_verified(self):
+        j=sj.annotate_job({"title":"Recruitment advertisement","org":"X","status":"open","last":"2026-01-01","portal":"x.gov.in"},today=self.TODAY)
+        self.assertEqual(j["verification_status"],"expired")
