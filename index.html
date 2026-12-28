@@ -20,18 +20,18 @@ nav .in{max-width:1180px;margin:auto;padding:12px 18px;display:flex;align-items:
 .logo span{color:var(--lime)}nav .sp{flex:1}
 .navlink{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:10px}
 .navlink:hover{color:var(--text);background:rgba(57,213,255,.08)}
-header{max-width:1180px;margin:auto;padding:56px 18px 10px;text-align:left}
+header{max-width:1180px;margin:auto;padding:34px 18px 4px;text-align:left}
 .badge{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:rgba(13,28,52,.7);border-radius:999px;padding:7px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);font-weight:800}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(182,243,76,.6);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(182,243,76,0)}100%{box-shadow:0 0 0 0 rgba(182,243,76,0)}}
-h1{font-size:clamp(42px,7vw,76px);line-height:.96;margin:20px 0 14px;letter-spacing:-.035em;font-weight:900}
+h1{font-size:clamp(36px,6vw,60px);line-height:.96;margin:20px 0 14px;letter-spacing:-.035em;font-weight:900}
 h1 .grad{background:linear-gradient(92deg,var(--lime),var(--cyan) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);font-size:19px;max-width:780px;line-height:1.6}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 6px}
+.sub{color:var(--muted);font-size:17px;max-width:780px;line-height:1.6}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 2px}
 .stat{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;backdrop-filter:blur(8px)}
-.stat b{font-size:28px;letter-spacing:-.02em;display:block}.stat span{color:var(--muted);font-size:13px;font-weight:600}
+.stat b{font-size:24px;letter-spacing:-.02em;display:block}.stat span{color:var(--muted);font-size:13px;font-weight:600}
 .kits{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:980px;margin:22px 0 8px}
-.kit{text-align:left;padding:22px;border-radius:var(--radius);font-size:19px;position:relative;overflow:hidden}
+.kit{text-align:left;padding:17px 19px;border-radius:var(--radius);font-size:19px;position:relative;overflow:hidden}
 .kit small{display:block;font-weight:600;font-size:14px;margin-top:6px;opacity:.85;line-height:1.45}
 .kit::after{content:"";position:absolute;inset:auto -30% -70% auto;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
 .trust{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.trust div{border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:999px;font-size:14px;backdrop-filter:blur(8px)}
@@ -56,7 +56,7 @@ button.active{background:linear-gradient(135deg,var(--cyan),#1fb6e8);color:#0420
 .card .go{margin-top:14px;font-weight:800;color:var(--lime);font-size:14px}
 .tag{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--cyan);font-weight:800}
 .fav{float:right;background:transparent;color:var(--amber);padding:2px 6px;font-size:18px;box-shadow:none}
-#workspace{display:none;margin-top:22px;background:var(--panel);border:1px solid rgba(57,213,255,.45);border-radius:26px;padding:26px;backdrop-filter:blur(10px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#workspace{scroll-margin-top:140px;display:none;margin-top:22px;background:var(--panel);border:1px solid rgba(57,213,255,.45);border-radius:26px;padding:26px;backdrop-filter:blur(10px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
 #workspace h2{margin:4px 0 6px;font-size:32px;letter-spacing:-.02em}.muted{color:var(--muted);line-height:1.55}.small{font-size:13px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
 label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;font-weight:700}
@@ -70,7 +70,10 @@ canvas.preview{max-width:100%;border:1px solid var(--line);border-radius:14px;ba
 .creator h3{margin:0 0 6px;font-size:22px}.creator p{margin:0;color:var(--muted);line-height:1.55;max-width:680px}
 footer{max-width:1180px;margin:auto;padding:24px 18px 44px;color:var(--muted);line-height:1.65}
 .sample{color:var(--amber);font-weight:800;font-size:11px;letter-spacing:.07em}
-@media(max-width:640px){#workspace{padding:18px}.controls{top:61px}.controls button{padding:10px 12px}header{padding-top:36px}.navlink{display:none}}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.card{min-height:44px}
+@media(max-width:640px){.stats{display:grid;grid-template-columns:1fr 1fr}.kits{grid-template-columns:1fr}}{#workspace{padding:18px}.controls{top:61px}.controls button{padding:10px 12px}header{padding-top:36px}.navlink{display:none}}
 </style></head><body>
 <nav><div class="in"><div class="logo"><div class="mark">📝</div>Form<span>Bharo</span></div><div class="sp"></div>
 <a class="navlink" href="#jobs" onclick="setSection('jobs')">Sarkari Jobs</a><a class="navlink" href="#ai" onclick="setSection('ai')">AI Career Kit</a>
@@ -89,12 +92,11 @@ footer{max-width:1180px;margin:auto;padding:24px 18px 44px;color:var(--muted);li
  <button id="kit-jobs" class="kit" onclick="setSection('jobs')">🇮🇳 Sarkari Job Kit<small>17 tools · Live govt jobs + SSC, UPSC, State PSC, Police, Teacher forms</small></button>
  <button id="kit-ai" class="kit secondary" onclick="setSection('ai')">🤖 AI Career Kit<small>12 tools · ATS, JD, tokens, RAG, prompts, CTC for SDE → AI Engineers</small></button>
 </div>
-<div class="trust"><div>🔒 <b>Private:</b> files processed on your device</div><div>📢 <b>Official links only</b> for applying</div><div>🇮🇳 <b>Built for India</b></div><div>🤖 <b>By RajBuildsAI</b></div></div>
 </header>
 <main>
 <div class="controls">
-<input id="search" placeholder="Search tools… e.g. signature, ATS, token, CTC">
-<span id="filters"></span>
+<input id="search" type="search" aria-label="Search tools" placeholder="🔍 Search tools — signature, ATS, token, CTC…">
+
 </div>
 <section id="workspace"></section>
 <div class="grid" id="grid"></div>
@@ -166,21 +168,7 @@ function setSection(sec){section=sec;filter='all';history.replaceState(null,'','
  document.querySelector('#kit-jobs').className='kit'+(sec==='jobs'?'':' secondary');
  document.querySelector('#kit-ai').className='kit'+(sec==='ai'?'':' secondary');
  document.querySelector('#workspace').style.display='none';renderFilters();renderGrid()}
-function renderFilters(){const opts=section==='jobs'
- ?[['all','All Sarkari Tools'],['india','🇮🇳 India Forms'],['state','🗺️ Statewise'],['fav','★ Favourites']]
- :[['all','All AI Tools'],['fav','★ Favourites']];
- document.querySelector('#filters').innerHTML=opts.map(o=>
-  `<button data-filter="${o[0]}" class="${filter===o[0]?'active':'secondary'}">${o[1]}</button>`).join(' ');
- document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderFilters();renderGrid()})}
-function renderGrid(){
- const q=$('#search').value.toLowerCase();
- $('#grid').innerHTML=TOOLS.filter(t=>inSection(t)&&(filter==='all'||t.cat===filter||(filter==='fav'&&favs.includes(t.id)))&&
-  (t.name+' '+t.desc).toLowerCase().includes(q)).map(t=>`
- <article class="card" onclick="openTool('${t.id}')">
-  <button class="fav" title="Favourite" onclick="event.stopPropagation();toggleFav('${t.id}')">${favs.includes(t.id)?'★':'☆'}</button>
-  <div class="icon">${t.icon}</div><div class="tag">${t.cat==='india'?'India Forms':t.cat==='state'?'Statewise':'AI Job'}</div>
-  <h3>${t.name}</h3><p>${t.desc}</p></article>`).join('')||'<p class="muted">No tools match. Try another search.</p>';
-}
+function renderFilters(){filter='all'}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('jobkit-favs',JSON.stringify(favs));renderGrid()}
 $('#search').addEventListener('input',renderGrid);
 
@@ -725,12 +713,12 @@ BUILDERS['govt-jobs']=el=>{
  const daysLeft=d=>{if(!d)return null;const[y,m,dd]=d.split('-').map(Number);const t=new Date();
   return Math.round((new Date(y,m-1,dd)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
  const fmtDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
- const open=GOVT_JOBS.filter(j=>j.status==='open'&&daysLeft(j.last)>=0);
+ const open=GOVT_JOBS.filter(j=>j.status==='open'&&daysLeft(j.last)>=0);const autoN=GOVT_JOBS.filter(j=>j.status==='auto').length;
  const totalPosts=open.reduce((a,j)=>a+(j.posts||0),0);
  el.innerHTML=`
  <div class="result" style="text-align:center">
-  <b style="font-size:20px">📢 ${open.length} sarkari jobs open now · ${totalPosts.toLocaleString('en-IN')}+ posts</b><br>
-  <span class="muted small">Updated 28 Dec 2026 · Checked twice daily · Official links only · Dates can change — official portal is final</span>
+  <b style="font-size:20px">📢 ${open.length} sarkari jobs open now · ${totalPosts.toLocaleString('en-IN')}+ posts${autoN?` · 🤖 +${autoN} auto-discovered`:``}</b><br>
+  <span class="muted small">Auto-updated every 6 hours · Official links only · Dates can change — official portal is final</span>
  </div>
  <div id="jcatbar" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0"></div>
  <div class="row">
@@ -759,7 +747,7 @@ BUILDERS['govt-jobs']=el=>{
   `👥 Posts: <b>${j.posts?j.posts.toLocaleString('en-IN'):'Check notice'}</b> · 🎓 ${esc(j.qual)}\n`+
   (j.last?`📅 Last date: <b>${fmtDate(j.last)}</b> · ${urg}\n`:'📅 Last date: <b>to be announced</b>\n')+
   (j.note?`<span class="muted">${esc(j.note)}</span>\n`:'')+'\n';
-  const a=document.createElement('a');a.href='https://'+j.portal;a.target='_blank';a.rel='noopener';
+  const a=document.createElement('a');a.href=j.apply_url||('https://'+j.portal);a.target='_blank';a.rel='noopener';
   a.innerHTML='<button>Apply on official site ↗</button>';
   const b=document.createElement('button');b.className='secondary';b.textContent='📸 Photo + Signature ready karo';
   b.onclick=()=>openTool('state-presets');
@@ -783,7 +771,7 @@ BUILDERS['govt-jobs']=el=>{
    const groups=[['🔥 Closing in 3 days',j=>daysLeft(j.last)<=3&&j.status==='open'],
     ['⏰ Closing this week',j=>daysLeft(j.last)>3&&daysLeft(j.last)<=7&&j.status==='open'],
     ['📅 Open — apply this month',j=>daysLeft(j.last)>7&&j.status==='open'],
-    ['🔜 Upcoming / departmental',j=>j.status!=='open']];
+    ['🤖 Auto-discovered — verify on official portal',j=>j.status==='auto'],['🔜 Upcoming / departmental',j=>j.status==='upcoming'||j.status==='dept']];
    groups.forEach(([name,fn])=>{const g=jobs.filter(fn);if(!g.length)return;
     const h=document.createElement('h3');h.textContent=`${name} (${g.length})`;list.append(h);
     g.forEach(j=>list.append(card(j)))});
