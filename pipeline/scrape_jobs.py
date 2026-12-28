@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-"""FormBharo auto pipeline v1: watch official recruitment pages, append NEW
-notices to jobs.json as status='auto' (verify-on-portal), dedupe by URL hash.
-Stdlib only. Polite: one request/source/run, UA identifies FormBharo, 20s timeout.
-Curated entries in jobs.json are never modified except expiry flagging is left
-to the frontend (daysLeft filter). Auto entries older than 60 days are dropped.
+"""FormBharo auto pipeline: watch official recruitment pages, append NEW
+notices to jobs.json. Stdlib only; polite (one request/source/run, identified
+UA, 20s timeout). Auto entries older than 60 days are dropped.
+
+Verification model (Phase 3): the legacy `status` field is kept for frontend
+back-compat (open/upcoming/dept/auto). Reliability lives in NEW fields:
+  verification_status: discovered | pending_verification | verified |
+                       expired | rejected
+  discovered_at / verified_at: ISO dates, or None when unknown (never faked)
+  official_domain: apply link host is an official gov/ac/edu domain or the
+                   exact host of a configured official source
+  classification_confidence / last_date_confidence: 0..1 heuristics
+Keyword discovery NEVER yields `verified`: only human-curated entries are
+verified. Auto entries are `discovered` (no official link) or
+`pending_verification` (official link found, facts unconfirmed).
 """
 import json, re, hashlib, ssl, sys, urllib.request, urllib.parse
 from datetime import date, timedelta
@@ -60,20 +70,104 @@ DATE_PATTERNS=[
  re.compile(r"last date[^0-9]{0,30}(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})",re.I),
  re.compile(r"(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})")]
 MONTHS={m:i+1 for i,m in enumerate(["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"])}
-def extract_last_date(text):
-    if not text: return ""
+def _valid_ymd(y,mo,d):
+    try:
+        from datetime import date as _d; _d(int(y),int(mo),int(d)); return True
+    except Exception:
+        return False
+def extract_last_date_with_confidence(text):
+    """Return (iso_date_or_'', confidence_0_to_1, basis).
+    High confidence only when the date is explicitly tied to 'last date'.
+    Bare dates are NOT guessed as deadlines (confidence 0, no date)."""
+    if not text: return "", 0.0, "no_text"
     plain=re.sub(r"<[^>]+>"," ",text); plain=re.sub(r"\s+"," ",plain)
-    for pat in DATE_PATTERNS[:2]:
+    for i,pat in enumerate(DATE_PATTERNS[:2]):
         m=pat.search(plain)
         if m:
             a,b,y=m.groups()
             mo=MONTHS.get(str(b)[:3].lower(), int(b) if str(b).isdigit() else 0)
-            if 1<=int(a)<=31 and 1<=mo<=12:
-                return f"{y}-{mo:02d}-{int(a):02d}"
-    return ""
+            if _valid_ymd(y,mo,a):
+                return f"{y}-{mo:02d}-{int(a):02d}", 0.9, "explicit_last_date"
+            return "", 0.0, "invalid_calendar_date"
+    return "", 0.0, "no_explicit_last_date"
+def extract_last_date(text):
+    return extract_last_date_with_confidence(text)[0]
 def extract_posts(text):
     m=re.search(r"(\d[\d,]*)\s+(?:posts|vacancies|vacancy)\b",text or "",re.I)
     return int(m.group(1).replace(",","")) if m else None
+
+OFFICIAL_SUFFIXES=(".gov.in",".nic.in",".ac.in",".edu.in",".gov",".mil.in")
+def host_of(url):
+    try: return urllib.parse.urlparse(url if "://" in (url or "") else "https://"+(url or "")).netloc.lower().split("@")[-1].split(":")[0]
+    except Exception: return ""
+def is_official_domain(url, source_url=""):
+    """True for gov/nic/ac/edu hosts, or the exact host of a configured
+    official source (e.g. ibps.in, sbi.co.in) / its subdomains."""
+    host=host_of(url)
+    if not host or "." not in host: return False
+    if any(host==sfx[1:] or host.endswith(sfx) for sfx in OFFICIAL_SUFFIXES): return True
+    shost=host_of(source_url)
+    return bool(shost) and (host==shost or host.endswith("."+shost))
+def classify_notice(title):
+    """(is_recruitment_notice, confidence, reason). Heuristic only."""
+    t=(title or "").strip()
+    if len(t)<12: return False, 0.0, "too_short"
+    if SKIP.search(t): return False, 0.05, "noise_keyword"
+    hits=len(set(m.group(0).lower() for m in KEYWORDS.finditer(t)))
+    if hits==0: return False, 0.1, "no_recruitment_keyword"
+    conf=min(0.85, 0.45+0.15*hits)
+    if re.search(r"apply online|advertisement|advt",t,re.I): conf=min(0.9,conf+0.1)
+    return True, round(conf,2), f"{hits}_recruitment_keywords"
+def is_expired(job, today=None):
+    last=job.get("last") or ""
+    return bool(last) and last < (today or date.today().isoformat())
+def verification_status_for(job, today=None):
+    today=today or date.today().isoformat()
+    ok,conf,_=classify_notice(job.get("title",""))
+    if job.get("status")=="auto" and not ok and conf<=0.05:
+        return "rejected"
+    if is_expired(job,today):
+        return "expired"
+    if job.get("status") in ("open","upcoming","dept"):
+        return "verified"  # human-curated only
+    if job.get("official_domain"):
+        return "pending_verification"
+    return "discovered"
+def annotate_job(job, today=None, source_url=""):
+    """Add/refresh reliability fields in place. Never fabricates: unknown
+    timestamps stay None; auto entries are never marked verified."""
+    today=today or date.today().isoformat()
+    link=job.get("apply_url") or (("https://"+job["portal"]) if job.get("portal") else "")
+    job["official_domain"]=bool(job.get("official_domain")) or is_official_domain(link, source_url)
+    ok,conf,reason=classify_notice(job.get("title",""))
+    job["classification_confidence"]=conf
+    job["classification_reason"]=reason
+    if job.get("last"):
+        _,dc,basis=extract_last_date_with_confidence("last date "+job["last"][8:10]+"-"+job["last"][5:7]+"-"+job["last"][:4])
+        job.setdefault("last_date_confidence",dc); job.setdefault("last_date_basis",basis)
+    else:
+        job["last_date_confidence"]=0.0; job["last_date_basis"]="unknown"
+    job["discovered_at"]=job.get("discovered_at") or job.get("found_on") or (today if job.get("status")=="auto" else None)
+    vs=verification_status_for(job,today)
+    job["verification_status"]=vs
+    if vs=="verified":
+        job["verified_at"]=job.get("verified_at")  # curated date unknown -> None, not faked
+        job["verification_basis"]="human_curated"
+    else:
+        job["verified_at"]=None
+        job["verification_basis"]="auto_discovery_unverified"
+    return job
+def dedupe_jobs(jobs):
+    """Dedupe by normalised title+org (and id). Curated beats auto."""
+    rank={"open":0,"upcoming":1,"dept":1,"auto":2}
+    best={}; order=[]
+    for j in jobs:
+        k=re.sub(r"[^a-z0-9]+"," ",(j.get("title","")+"|"+j.get("org","")).lower()).strip()[:100]
+        if k not in best:
+            best[k]=j; order.append(k)
+        elif rank.get(j.get("status"),3) < rank.get(best[k].get("status"),3):
+            best[k]=j
+    return [best[k] for k in order]
 FJA_SITEMAP="https://www.freejobalert.com/google-news-sitemap.xml"
 def infer_cat(t):
     t=t.lower()
@@ -96,22 +190,25 @@ def fja_discovery(seen):
         if jid in seen: continue
         seen.add(jid)
         posts=re.search(r"(\d[\d,]*)\s+Posts",title)
-        official=""; last=""
+        official=""; last=""; page=""
         try:
             page=fetch(loc); last=extract_last_date(page); lp=Links(); lp.feed(page)
             for href,text in lp.out:
                 h=urllib.parse.urljoin(loc,href)
                 host=urllib.parse.urlparse(h).netloc.lower()
-                if any(host.endswith(d) for d in (".gov.in",".nic.in",".ac.in",".edu.in")) and "freejobalert" not in host:
+                if is_official_domain(h) and "freejobalert" not in host:
                     official=h; break
         except Exception:
             pass
-        out.append({"id":jid,"title":title,"org":"Check official notice","cat":infer_cat(title),
-          "state":"All India","posts":int(posts.group(1).replace(",","")) if posts else None,
-          "qual":"Check official notice","level":"Graduate","last":last,
+        entry={"id":jid,"title":title,"org":"Check official notice","cat":infer_cat(title),
+          "state":"Check notice","posts":int(posts.group(1).replace(",","")) if posts else None,
+          "qual":"Check official notice","level":"Check notice","last":last,
           "portal":urllib.parse.urlparse(official).netloc if official else "freejobalert.com",
           "apply_url":official or loc,"status":"auto","found_on":date.today().isoformat(),
-          "note":"Auto-discovered via FreeJobAlert sitemap — verify posts, eligibility and last date on the official portal."})
+          "note":"Auto-discovered via FreeJobAlert sitemap — verify posts, eligibility and last date on the official portal."}
+        _,dc,basis=extract_last_date_with_confidence(page) if official else (last,0.0,"unknown")
+        entry["last_date_confidence"]=dc; entry["last_date_basis"]=basis
+        out.append(annotate_job(entry))
         if len(out)>=15: break
     return out
 
@@ -145,28 +242,32 @@ def main():
             if not KEYWORDS.search(text) or SKIP.search(text): continue
             full = urllib.parse.urljoin(src["url"], href)
             if not full.startswith("http"): continue
+            if not is_official_domain(full, src["url"]): continue  # off-site non-official link: reject
             jid = hashlib.sha1(full.encode()).hexdigest()[:12]
             if jid in seen: continue
             seen.add(jid); count += 1; added += 1
-            jobs.append({
+            last,dc,basis=extract_last_date_with_confidence(text)
+            jobs.append(annotate_job({
                 "id": jid, "title": text, "org": src["org"], "cat": src["cat"],
                 "state": src["state"], "posts": extract_posts(text), "qual": "Check official notice",
-                "level": "Graduate", "last": extract_last_date(text), "portal": urllib.parse.urlparse(full).netloc,
+                "level": "Check notice", "last": last, "portal": urllib.parse.urlparse(full).netloc,
                 "apply_url": full, "status": "auto", "found_on": today,
-                "note": f"Auto-discovered {today} from official site — verify posts, eligibility and last date on the portal."})
+                "last_date_confidence": dc, "last_date_basis": basis,
+                "note": f"Auto-discovered {today} from official site — verify posts, eligibility and last date on the portal."},
+                today=today, source_url=src["url"]))
     try:
         new_fja=fja_discovery(seen); jobs.extend(new_fja); added+=len(new_fja); checked+=1
         print(f"freejobalert sitemap: +{len(new_fja)}")
     except Exception as e:
         failed.append(f"FreeJobAlert: {type(e).__name__}")
-    seen_titles=set(); deduped=[]
-    for j in jobs:
-        k=re.sub(r"[^a-z0-9]+"," ",j["title"].lower()).strip()[:80]
-        if j.get("status")=="auto" and k in seen_titles: continue
-        seen_titles.add(k); deduped.append(j)
-    jobs=deduped
+    jobs=dedupe_jobs(jobs)
     cutoff = (date.today() - timedelta(days=60)).isoformat()
     jobs = [j for j in jobs if j.get("status") != "auto" or j.get("found_on", today) >= cutoff]
+    # Refresh reliability fields for every entry (expiry, verification).
+    # Rejected noise is removed; expired stays, visibly labelled via
+    # verification_status='expired' (frontend also filters past last dates).
+    jobs=[annotate_job(j,today=today) for j in jobs]
+    jobs=[j for j in jobs if j["verification_status"]!="rejected"]
     data = {"updated": today, "sources_checked": checked, "sources_total": len(SOURCES),
             "sources_failed": failed, "jobs": jobs}
     JOBS_FILE.write_text(json.dumps(data, indent=1, ensure_ascii=False))
