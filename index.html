@@ -102,16 +102,19 @@ function drawCover(ctx,img,w,h){const s=Math.max(w/img.width,h/img.height),dw=im
 function drawContain(ctx,img,w,h,bg='#fff'){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
 const canvasBlob=(c,q=.92,type='image/jpeg')=>new Promise(r=>c.toBlob(r,type,q));
 async function blobUnderKB(canvas,targetKB){
-  let lo=.05,hi=.96,best=null;
-  for(let i=0;i<14;i++){const q=(lo+hi)/2,b=await canvasBlob(canvas,q);
-    if(b.size<=targetKB*1024){best=b;lo=q}else hi=q}
-  if(best)return best;
-  // shrink dimensions until it fits
-  let scale=.85,src=canvas;
-  while(scale>.15){const c=document.createElement('canvas');c.width=Math.max(20,Math.round(canvas.width*scale));c.height=Math.max(20,Math.round(canvas.height*scale));
-    c.getContext('2d').drawImage(src,0,0,c.width,c.height);const b=await canvasBlob(c,.55);
-    if(b.size<=targetKB*1024)return b;scale*=.8}
-  return canvasBlob(canvas,.35);
+  const limit=targetKB*1024;let src=canvas;
+  for(let round=0;round<12;round++){
+    let lo=.05,hi=.96,best=null;
+    for(let i=0;i<12;i++){const q=(lo+hi)/2,b=await canvasBlob(src,q);
+      if(b.size<=limit){best=b;lo=q}else hi=q}
+    if(best&&best.size<=limit)return best;
+    if(src.width<=40||src.height<=40)return null;
+    const c=document.createElement('canvas');
+    c.width=Math.max(20,Math.round(src.width*.8));c.height=Math.max(20,Math.round(src.height*.8));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(src,0,0,c.width,c.height);src=c;
+  }
+  return null;
 }
 const SKILLS=['python','java','javascript','typescript','react','node.js','sql','postgresql','mongodb','aws','azure','gcp','docker','kubernetes','git','linux','machine learning','deep learning','nlp','computer vision','llm','large language models','rag','langchain','llamaindex','vector database','pinecone','faiss','chromadb','embeddings','transformers','pytorch','tensorflow','scikit-learn','pandas','numpy','fastapi','flask','django','rest api','graphql','microservices','system design','data structures','algorithms','prompt engineering','fine-tuning','lora','hugging face','openai','agents','langgraph','mlops','airflow','spark','kafka','redis','elasticsearch','ci/cd','testing','statistics','a/b testing','power bi','tableau','excel'];
 const findSkills=t=>{const low=' '+t.toLowerCase()+' ';return SKILLS.filter(s=>low.includes(s))};
@@ -162,6 +165,16 @@ function openTool(id){
  <p style="margin-top:18px"><button class="ghost" onclick="goHome()">← Back to home</button></p>`;
  history.pushState(null,'','#tool-'+id);BUILDERS[id]($('#tool-body'));w.scrollIntoView({behavior:'smooth',block:'start'});
 }
+const MAX_FILE=25*1024*1024;
+function validateImageFile(f){if(!f)return 'Please choose an image first.';
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type))return 'Unsupported format. Use JPG, PNG or WebP.';
+ if(f.size>MAX_FILE)return 'File too large (max 25 MB).';
+ return ''}
+async function loadImageSafe(f){const err=validateImageFile(f);if(err)throw new Error(err);
+ const img=await loadImage(f);
+ if(img.width<50||img.height<50)throw new Error('Image too small (min 50×50px).');
+ if(img.width>12000||img.height>12000)throw new Error('Image resolution too high (max 12000px side).');
+ return img}
 const fileField=(label,accept='image/*',multiple=false)=>`<div><label>${label}</label><input type="file" accept="${accept}" ${multiple?'multiple':''}></div>`;
 function resultBox(el){el.insertAdjacentHTML('beforeend','<div class="result"></div>');return el.querySelector('.result')}
 const BUILDERS={};
@@ -169,18 +182,28 @@ const BUILDERS={};
 function presetTool(el,presets,mode,outName){
  el.innerHTML=`<div class="row"><div><label>Preset (verify in official notification)</label><select id="preset">
  ${presets.map((p,i)=>`<option value="${i}">${p.label} — ${p.w}×${p.h}px, max ${p.kb} KB</option>`).join('')}</select></div>
- ${fileField(mode==='photo'?'Your photo':'Your signature on white paper')}</div>
- <button id="go">Make it form-ready</button><div id="out"></div>`;
+ ${fileField(mode==='photo'?'Your photo (JPG/PNG/WebP, max 25 MB)':'Your signature on white paper (JPG/PNG/WebP)')}</div>
+ <div class="row"><div><label>Zoom</label><input id="zoom" type="range" min="100" max="250" value="100"></div>
+ <div><label>Move left ↔ right</label><input id="ox" type="range" min="-50" max="50" value="0"></div>
+ <div><label>Move up ↕ down</label><input id="oy" type="range" min="-50" max="50" value="0"></div></div>
+ <button id="go">Preview + make form-ready</button><div id="out"></div>`;
  const out=resultBox(el);
  el.querySelector('#go').onclick=async()=>{
-  const f=el.querySelector('input[type=file]').files[0];if(!f)return out.textContent='Please choose an image first.';
-  const p=presets[+el.querySelector('#preset').value],img=await loadImage(f);
+  const f=el.querySelector('input[type=file]').files[0];
+  try{
+  const p=presets[+el.querySelector('#preset').value],img=await loadImageSafe(f);
+  const zoom=+el.querySelector('#zoom').value/100,ox=+el.querySelector('#ox').value/100,oy=+el.querySelector('#oy').value/100;
   const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const ctx=c.getContext('2d');
-  mode==='photo'?drawCover(ctx,img,p.w,p.h):drawContain(ctx,img,p.w,p.h);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,p.w,p.h);
+  const base=mode==='photo'?Math.max(p.w/img.width,p.h/img.height):Math.min(p.w/img.width,p.h/img.height);
+  const sc=base*zoom,dw=img.width*sc,dh=img.height*sc;
+  ctx.drawImage(img,(p.w-dw)/2+ox*p.w,(p.h-dh)/2+oy*p.h,dw,dh);
   const blob=await blobUnderKB(c,p.kb);
   el.querySelector('#out').innerHTML='';const prev=document.createElement('canvas');prev.className='preview';prev.width=p.w;prev.height=p.h;prev.getContext('2d').drawImage(c,0,0);el.querySelector('#out').append(prev);
-  out.innerHTML=`✅ Ready: <b>${p.w}×${p.h}px · ${fmtKB(blob.size)}</b> (limit ${p.kb} KB) — centre-cropped. If your face/signature is cut, re-take with more margin.\n`;
+  if(!blob||blob.size>p.kb*1024){out.innerHTML='❌ Could not fit under '+p.kb+' KB. Try a simpler background or smaller preset.';return}
+  out.innerHTML=`✅ Ready: <b>${p.w}×${p.h}px · ${fmtKB(blob.size)}</b> (limit ${p.kb} KB, verified). Original ${img.width}×${img.height}px · ${fmtKB(f.size)}. Adjust zoom/position and re-run if face/signature is cut.\n`;
   const b=document.createElement('button');b.textContent='Download JPG';b.onclick=()=>download(blob,outName);out.append(b);
+  }catch(e){out.textContent='❌ '+e.message}
  };
 }
 BUILDERS['exam-photo']=el=>presetTool(el,[
@@ -196,12 +219,16 @@ BUILDERS['exact-kb']=el=>{
  <select id="kb"><option>20</option><option selected>50</option><option>100</option><option>200</option><option>500</option></select></div>
  <div><label>Custom KB (optional)</label><input id="custom" type="number" min="5" placeholder="e.g. 35"></div></div>
  <button id="go">Compress</button>`;const out=resultBox(el);
- el.querySelector('#go').onclick=async()=>{const f=el.querySelector('input[type=file]').files[0];if(!f)return out.textContent='Choose an image first.';
-  const kb=+el.querySelector('#custom').value||+el.querySelector('#kb').value,img=await loadImage(f);
-  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
+ el.querySelector('#go').onclick=async()=>{const f=el.querySelector('input[type=file]').files[0];
+  try{const kb=+el.querySelector('#custom').value||+el.querySelector('#kb').value;
+  if(!(kb>=5&&kb<=5000))return out.textContent='❌ Target must be 5–5000 KB.';
+  const img=await loadImageSafe(f);
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
   const blob=await blobUnderKB(c,kb);
-  out.innerHTML=`✅ ${fmtKB(f.size)} → <b>${fmtKB(blob.size)}</b> (target ≤ ${kb} KB)\n`;
-  const b=document.createElement('button');b.textContent='Download JPG';b.onclick=()=>download(blob,'compressed-'+kb+'kb.jpg');out.append(b)};
+  if(!blob||blob.size>kb*1024)return out.textContent='❌ Could not compress below '+kb+' KB. Try a higher target.';
+  out.innerHTML=`✅ Verified under limit: ${img.width}×${img.height}px · ${fmtKB(f.size)} → <b>${fmtKB(blob.size)}</b> (limit ${kb} KB)\n`;
+  const b=document.createElement('button');b.textContent='Download JPG';b.onclick=()=>download(blob,'compressed-'+kb+'kb.jpg');out.append(b);
+  }catch(e){out.textContent='❌ '+e.message}};
 };
 BUILDERS['passport']=el=>{
  el.innerHTML=`<div class="row">${fileField('Your photo')}</div><button id="go">Make passport photo + print sheet</button><div id="out"></div>`;
@@ -275,12 +302,13 @@ function imagesToPdf(jpegs){ // jpegs: [{bytes:Uint8Array,w,h}]
  return new Blob([out],{type:'application/pdf'});
 }
 BUILDERS['images-pdf']=el=>{
- el.innerHTML=`<div class="row">${fileField('Document photos (select many)','image/*',true)}</div>
+ el.innerHTML=`<div class="row">${fileField('Document photos in page order (select many)','image/*',true)}</div>
  <button id="go">Combine into PDF</button>`;const out=resultBox(el);
  el.querySelector('#go').onclick=async()=>{const files=[...el.querySelector('input[type=file]').files];
   if(!files.length)return out.textContent='Choose at least one image.';
-  out.textContent='Building PDF locally…';const jpegs=[];
-  for(const f of files){const img=await loadImage(f),c=document.createElement('canvas');
+  out.textContent='Building PDF locally…';const jpegs=[];let done=0;
+  for(const f of files){done++;out.textContent='Processing '+done+'/'+files.length+' — '+f.name+'…';
+   let img;try{img=await loadImageSafe(f)}catch(e){return out.textContent='❌ '+f.name+': '+e.message}c=document.createElement('canvas');
    const s=Math.min(1,1600/img.width);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
    const blob=await canvasBlob(c,.85);jpegs.push({bytes:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height})}
@@ -290,7 +318,7 @@ BUILDERS['images-pdf']=el=>{
 };
 BUILDERS['pii-mask']=el=>{
  el.innerHTML=`<div class="row">${fileField('Document image')}</div>
- <p class="muted small">Drag on the image to draw black boxes over Aadhaar/PAN/phone numbers. Then download.</p>
+ <p class="muted small">Drag to draw black boxes. Exported file is flattened — redactions are irreversible in the download. Original file on your device is not modified and nothing is uploaded or retained. PDF: first convert page to image (Images to PDF works reverse) — native PDF masking is a known limitation.</p>
  <button id="undo" class="secondary">Undo last box</button> <button id="dl">Download masked image</button><div id="out"></div>`;
  const out=resultBox(el);let canvas=null,boxes=[],start=null;
  el.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;
@@ -561,7 +589,7 @@ BUILDERS['state-presets']=el=>{
 };
 BUILDERS['age-check']=el=>{
  const today=new Date().toISOString().slice(0,10);
- el.innerHTML=`<div class="row"><div><label>Date of birth</label><input id="dob" type="date" value="2002-06-15"></div>
+ el.innerHTML=`<div class="row"><div><label>Date of birth</label><input id="dob" type="date"></div>
  <div><label>Age cut-off date (from notification)</label><input id="cut" type="date" value="${today}"></div>
  <div><label>Minimum age</label><input id="min" type="number" value="18"></div>
  <div><label>Maximum age (general)</label><input id="max" type="number" value="32"></div>
@@ -572,11 +600,14 @@ BUILDERS['age-check']=el=>{
  const out=resultBox(el);
  el.querySelector('#go').onclick=()=>{const dob=new Date(el.querySelector('#dob').value),cut=new Date(el.querySelector('#cut').value);
   if(isNaN(dob)||isNaN(cut))return out.textContent='Enter both dates.';
+  if(dob>cut)return out.textContent='❌ Date of birth is after cut-off date.';
+  const minV=+el.querySelector('#min').value,maxV=+el.querySelector('#max').value;
+  if(!(minV>=10&&maxV<=70&&minV<=maxV))return out.textContent='❌ Check min/max age values.';
   let age=cut.getFullYear()-dob.getFullYear();const m=cut.getMonth()-dob.getMonth();
   if(m<0||(m===0&&cut.getDate()<dob.getDate()))age--;
   const max=+el.querySelector('#max').value+ +el.querySelector('#rel').value,min=+el.querySelector('#min').value;
   const ok=age>=min&&age<=max;
-  out.innerHTML=`Age on cut-off date: <b>${age} years</b>\nAllowed range for you: <b>${min}–${max} years</b>\n\n${ok?'✅ <b>Eligible by age</b> (other criteria still apply).':'❌ <b>Not eligible by age</b> for this cut-off.'}`+
+  out.innerHTML=`Age on cut-off date: <b>${age} years</b>\nAllowed range for you: <b>${min}–${max} years</b>\n\n${ok?'🟡 <b>Estimated: within age range</b> — confirmed eligibility only from the official notification (cut-off rules, category, experience).':'❌ <b>Estimated: outside age range</b> for this cut-off — verify notification rules before deciding.'}`+
   (age<min?`\nYou reach ${min} on ${new Date(dob.getFullYear()+min,dob.getMonth(),dob.getDate()).toDateString()}.`:'')};
 };
 BUILDERS['cert-checklist']=el=>{
@@ -647,50 +678,24 @@ BUILDERS['reservation']=el=>{
  <button id="go">Explain my case</button> <span class="muted small">General guidance only — the notification is final.</span>`;
  const out=resultBox(el);
  el.querySelector('#go').onclick=()=>{const home=el.querySelector('#home').value,apply=el.querySelector('#apply').value,cat=el.querySelector('#cat').value;
-  if(home===apply)out.innerHTML=`✅ <b>Same state.</b> You can generally claim ${esc(cat)} reservation, fee concession and age relaxation in ${esc(apply)} state exams, with valid certificates from ${esc(home)}. Keep domicile + category certificates ready and check validity dates.`;
+  if(home===apply)out.innerHTML=`🎯 <b>Same state.</b> You can generally claim ${esc(cat)} reservation, fee concession and age relaxation in ${esc(apply)} state exams, with valid certificates from ${esc(home)}. Keep domicile + category certificates ready and check validity dates.`;
   else out.innerHTML=`⚠️ <b>Different state.</b> In most ${esc(apply)} state exams, reservation, fee concession and age relaxation are only for ${esc(apply)} domicile candidates. As a ${esc(home)} candidate you will usually compete in the <b>Open / General</b> category there, even if you are ${esc(cat)} at home.\n\nExceptions exist (some posts, central exams like SSC/UPSC/bank/railway use central lists). Always read the notification's domicile + reservation section before paying the fee.`};
 };
 
 /* ---------- FORMBHARO GOVT JOBS BOARD v2 — segregated & organised ---------- */
 // Curated 28 Dec 2026 from public listings; ALWAYS verify dates/eligibility on the official portal.
-let GOVT_JOBS=[
- // cat: Central | State PSC | Police | Bank | Railway | Defence | PSU | Education | Court | Apprentice
- {title:'BHEL Engineer / Executive Trainee + Supervisor Trainee',org:'BHEL',cat:'PSU',state:'All India',posts:415,qual:'B.E./B.Tech / Diploma',level:'BTech',last:'2026-12-28',portal:'bhel.com',status:'open',note:'Closing today — check time on official site.'},
- {title:'Bank of Baroda Professionals (Regular + Contract)',org:'Bank of Baroda',cat:'Bank',state:'All India',posts:243,qual:'Graduate / PG as per post',level:'Graduate',last:'2026-12-28',portal:'bankofbaroda.in',status:'open',note:'Closing today.'},
- {title:'SBI Specialist Cadre Officer (Rajbhasha Adhikari)',org:'State Bank of India',cat:'Bank',state:'All India',posts:21,qual:'Graduate (Hindi/English)',level:'Graduate',last:'2026-12-30',portal:'sbi.co.in',status:'open',note:'Last date extended.'},
- {title:'GSTAT Member',org:'GST Appellate Tribunal',cat:'Central',state:'All India',posts:20,qual:'As per notification',level:'PG',last:'2026-12-30',portal:'gstat.gov.in',status:'open',note:''},
- {title:'UKSSSC Constable & Other Posts',org:'UKSSSC',cat:'Police',state:'Uttarakhand',posts:null,qual:'12th Pass',level:'12th',last:'2026-12-30',portal:'sssc.uk.gov.in',status:'open',note:'Check post-wise vacancies on official site.'},
- {title:'BPSC Assistant Education Development Officer (AEDO)',org:'Bihar PSC',cat:'Education',state:'Bihar',posts:935,qual:'Any Graduate',level:'Graduate',last:'2026-12-31',portal:'bpsc.bihar.gov.in',status:'open',note:'Prepare Hindi + English signature.'},
- {title:'Bank of Maharashtra Generalist Officer Scale-II',org:'Bank of Maharashtra',cat:'Bank',state:'All India',posts:500,qual:'Graduate + experience',level:'Graduate',last:'2026-12-31',portal:'bankofmaharashtra.in',status:'open',note:''},
- {title:'UKSSSC Sub-Inspector Civil Police',org:'UKSSSC',cat:'Police',state:'Uttarakhand',posts:null,qual:'Any Graduate',level:'Graduate',last:'2026-12-31',portal:'sssc.uk.gov.in',status:'open',note:''},
- {title:'BSF Sub-Inspector (LDCE)',org:'Border Security Force',cat:'Defence',state:'All India',posts:1167,qual:'Serving BSF personnel only',level:'Graduate',last:'2026-12-31',portal:'bsf.gov.in',status:'dept',note:'Departmental exam — not for general public.'},
- {title:'UP Police Sub-Inspector (SI)',org:'UP Police Recruitment Board',cat:'Police',state:'Uttar Pradesh',posts:1668,qual:'Any Graduate, age 21–28',level:'Graduate',last:'2027-01-04',portal:'uppbpb.gov.in',status:'open',note:'Big state police vacancy.'},
- {title:'NHPC Apprentice (Graduate/Diploma/ITI)',org:'NHPC Limited',cat:'Apprentice',state:'All India',posts:136,qual:'Graduate / Diploma / ITI',level:'ITI',last:'2027-01-05',portal:'nhpcindia.com',status:'open',note:'Training slots, not permanent job.'},
- {title:'UPSC CBI Deputy SP (LDCE) 2027',org:'UPSC',cat:'Central',state:'All India',posts:14,qual:'Serving officers only',level:'Graduate',last:'2027-01-05',portal:'upsc.gov.in',status:'dept',note:'Departmental — not for general public.'},
- {title:'MPPSC State Service Examination 2027 (Pre)',org:'MPPSC',cat:'State PSC',state:'Madhya Pradesh',posts:361,qual:'Any Graduate',level:'Graduate',last:'2027-01-08',portal:'mppsc.mp.gov.in',status:'open',note:'117 Naib Tehsildar, 22 DSP, 13 Deputy Collector. Prelims 7 Feb 2027.'},
- {title:'CSIR-NML Technician',org:'CSIR-NML Jamshedpur',cat:'Central',state:'Jharkhand',posts:28,qual:'ITI / Diploma',level:'ITI',last:'2027-01-08',portal:'nmlindia.org',status:'open',note:''},
- {title:'UP Police Constable',org:'UP Police Recruitment Board',cat:'Police',state:'Uttar Pradesh',posts:2954,qual:'12th Pass',level:'12th',last:'2027-01-10',portal:'uppbpb.gov.in',status:'open',note:'Largest police vacancy in this list.'},
- {title:'UKSSSC Graduate Level Various Posts',org:'UKSSSC',cat:'State PSC',state:'Uttarakhand',posts:293,qual:'Any Graduate',level:'Graduate',last:'2027-01-10',portal:'sssc.uk.gov.in',status:'open',note:''},
- {title:'IPPB Assistant Manager & Junior Associate (Deputation)',org:'India Post Payments Bank',cat:'Bank',state:'All India',posts:285,qual:'Deputation — serving staff',level:'Graduate',last:'2027-01-10',portal:'ippbonline.com',status:'dept',note:'Deputation only.'},
- {title:'SBI Specialist Cadre Officer — Market Research / Process Analyst',org:'State Bank of India',cat:'Bank',state:'All India',posts:4,qual:'Graduate / PG as per post',level:'PG',last:'2027-01-11',portal:'sbi.co.in',status:'open',note:''},
- {title:'BPSC Agriculture Assistant Director',org:'Bihar PSC',cat:'State PSC',state:'Bihar',posts:147,qual:'Agriculture Graduate',level:'Graduate',last:'2027-01-12',portal:'bpsc.bihar.gov.in',status:'open',note:''},
- {title:'UIIC Assistant',org:'United India Insurance',cat:'PSU',state:'All India',posts:400,qual:'Any Graduate',level:'Graduate',last:'2027-01-14',portal:'uiic.co.in',status:'open',note:''},
- {title:'UP Police SI Confidential / ASI Clerk, Accounts',org:'UP Police Recruitment Board',cat:'Police',state:'Uttar Pradesh',posts:151,qual:'Graduate + typing',level:'Graduate',last:'2027-01-17',portal:'uppbpb.gov.in',status:'open',note:''},
- {title:'Gujarat High Court Stenographer Grade-II',org:'High Court of Gujarat',cat:'Court',state:'Gujarat',posts:231,qual:'Graduate + steno',level:'Graduate',last:'2027-01-20',portal:'gujarathighcourt.nic.in',status:'open',note:'English + Gujarati steno.'},
- {title:'APSC Assistant Accounts Officer',org:'Assam PSC',cat:'State PSC',state:'Assam',posts:12,qual:'Commerce Graduate',level:'Graduate',last:'2027-01-20',portal:'apsc.nic.in',status:'open',note:''},
- {title:'Eastern Railway Act Apprentice',org:'RRC Eastern Railway',cat:'Railway',state:'West Bengal',posts:3304,qual:'10th + ITI',level:'ITI',last:'2027-01-21',portal:'rrcer.org',status:'open',note:'Apprentice training — not permanent railway job.'},
- {title:'Southern Railway GDCE — ALP, Technician, JE, NTPC',org:'RRC Southern Railway',cat:'Railway',state:'Tamil Nadu',posts:438,qual:'Serving railway staff',level:'Diploma',last:'2027-01-22',portal:'sr.indianrailways.gov.in',status:'dept',note:'Departmental GDCE only.'},
- {title:'HPRCA Assistant Forest Guard',org:'HP Rajya Chayan Aayog',cat:'State PSC',state:'Himachal Pradesh',posts:468,qual:'12th Pass',level:'12th',last:'2027-01-27',portal:'hprca.hp.gov.in',status:'open',note:''},
- {title:'PGIMER Chandigarh Group B & C',org:'PGIMER',cat:'Central',state:'Chandigarh (UT)',posts:47,qual:'As per post',level:'12th',last:'2027-01-30',portal:'pgimer.edu.in',status:'open',note:'Pharmacist, DEO, Security Guard etc.'},
- {title:'UPSC Advt 16/2026 — Jr Scientific Officer + Veterinary Officer',org:'UPSC',cat:'Central',state:'All India',posts:17,qual:'As per post',level:'PG',last:'2027-02-03',portal:'upsc.gov.in',status:'upcoming',note:'Applications open 14 Jan 2027.'},
- {title:'IBPS Clerk (CRP CSA-XVI) — indicative vacancies',org:'IBPS',cat:'Bank',state:'All India',posts:14353,qual:'Any Graduate',level:'Graduate',last:'',portal:'ibps.in',status:'upcoming',note:'Vacancies updated 23 Dec 2026; apply dates to be announced.'}];
-/* Auto pipeline: jobs.json is updated every 6h by GitHub Actions (pipeline/scrape_jobs.py) */
-fetch('jobs.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
- if(!d||!Array.isArray(d.jobs))return;
- const key=j=>(j.title+'|'+j.org).toLowerCase();const seen=new Set(GOVT_JOBS.map(key));
- d.jobs.forEach(j=>{if(/{{|}}|translate/.test(j.title||''))return;if(!seen.has(key(j))){GOVT_JOBS.push(j);seen.add(key(j))}});
- window.__jobsUpdated=d.updated||'';renderMySpace();
-}).catch(()=>{});
+let GOVT_JOBS=[];
+/* Curated jobs live in curated-jobs.json; auto-discovered in jobs.json (GitHub Actions every 6h) */
+Promise.all(['curated-jobs.json','jobs.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))
+.then(([cur,auto])=>{const key=j=>(j.title+'|'+j.org).toLowerCase();const seen=new Set();
+ [cur,auto].forEach(d=>{if(!d||!Array.isArray(d.jobs))return;
+  d.jobs.forEach(j=>{if(/{{|}}|translate/.test(j.title||''))return;
+   if(!seen.has(key(j))){GOVT_JOBS.push(j);seen.add(key(j))}})});
+ window.__jobsUpdated=(auto&&auto.updated)||'';
+ renderMySpace();
+ const ws=document.querySelector('#workspace');
+ if(ws&&ws.style.display==='block'&&location.hash==='#tool-govt-jobs')openTool('govt-jobs');
+});
 const JOB_CATS=['All','Closing Soon','Central','State PSC','Police','Bank','Railway','Defence','PSU','Education','Court','Apprentice'];
 BUILDERS['govt-jobs']=el=>{
  const daysLeft=d=>{if(!d)return null;const[y,m,dd]=d.split('-').map(Number);const t=new Date();
@@ -820,11 +825,11 @@ function renderMySpace(){
  const packDone=packItems.filter(([k])=>pr.pack&&pr.pack[k]).length;
  const savedJobs=GOVT_JOBS.filter(j=>getSaved().includes(jobKey(j))&&daysTo(j.last)>=0).sort((a,b)=>daysTo(a.last)-daysTo(b.last));
  const savedHtml=savedJobs.length?'<div style="margin:14px 0"><b>⭐ Tumhare saved jobs</b>'+savedJobs.map(j=>'<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.2)">'+esc(j.title)+' <span class="muted small">'+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener"><button style="padding:5px 11px">Apply ↗</button></a></div>').join('')+'</div>':'';
- const mineHtml=mine.length?mine.slice(0,5).map(j=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)">✅ <b>'+esc(j.title)+'</b> <span class="muted small">'+esc(j.org)+' · '+(j.posts?j.posts.toLocaleString('en-IN')+' posts · ':'')+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener"><button style="padding:6px 12px">Apply ↗</button></a></div>').join('')+(mine.length>5?'<div class="muted small" style="padding:6px 0">+ '+(mine.length-5)+' aur eligible jobs — Saare jobs me dekho</div>':''):'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>';
+ const mineHtml=mine.length?mine.slice(0,5).map(j=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)">🎯 <b>'+esc(j.title)+'</b> <span class="muted small">'+esc(j.org)+' · '+(j.posts?j.posts.toLocaleString('en-IN')+' posts · ':'')+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener"><button style="padding:6px 12px">Apply ↗</button></a></div>').join('')+(mine.length>5?'<div class="muted small" style="padding:6px 0">+ '+(mine.length-5)+' aur matching jobs — Saare jobs me dekho</div>':''):'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>';
  el.innerHTML=`<div class="result" style="border:1px solid var(--lime)">
   <b style="font-size:20px">👋 Namaste ${esc(pr.name)} — ${esc(pr.state)} · ${esc(pr.level)} · ${esc(pr.cat)}</b>
   <button class="ghost" id="p-edit" style="float:right">Edit</button><br>
-  <span class="muted">✅ <b>${mine.length} jobs</b> tumhare liye open hain${closing.length?` · 🔥 <b>${closing.length} closing in 7 days</b>`:''}${newAuto?` · 🆕 ${newAuto} naye auto-discovered`:''} · 🎒 Form pack ${packDone}/4 ready</span>
+  <span class="muted">🎯 <b>${mine.length} jobs</b> tumhare profile se match karte hain (final eligibility notification se confirm karo)${closing.length?` · 🔥 <b>${closing.length} closing in 7 days</b>`:''}${newAuto?` · 🆕 ${newAuto} naye auto-discovered`:''} · 🎒 Form pack ${packDone}/4 ready</span>
   <div style="margin:12px 0">${mineHtml}</div>
   <div style="display:flex;flex-wrap:wrap;gap:8px">${packItems.map(([k,label,tool])=>
    `<button class="${pr.pack&&pr.pack[k]?'':'secondary'}" data-pack="${k}" data-tool="${tool}">${pr.pack&&pr.pack[k]?'✅':'⬜'} ${label}</button>`).join('')}
