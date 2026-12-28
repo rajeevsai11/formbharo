@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FormBharo — Sarkari Form Bharo, Tension Khatm | Free Govt Job Tools</title>
+<meta name="description" content="29 free tools for Indian exam forms and SDE to AI job seekers. Files are processed in your browser and never uploaded.">
+<style>
+:root{--bg:#06101f;--panel:#0b1a30;--panel2:#0e2240;--line:#1d3a63;--text:#f2f7ff;--muted:#9db4d4;--lime:#b6f34c;--cyan:#39d5ff;--amber:#ffc857;--red:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#123a6b 0,transparent 60%),var(--bg);color:var(--text)}
+a{color:var(--cyan)}header{max-width:1180px;margin:auto;padding:28px 18px 8px}
+.badge{display:inline-block;border:1px solid var(--line);background:#0a1c36;border-radius:999px;padding:6px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);font-weight:700}
+h1{font-size:clamp(34px,6vw,64px);line-height:.98;margin:16px 0 12px;letter-spacing:-.03em}h1 span{color:var(--lime)}
+.sub{color:var(--muted);font-size:18px;max-width:760px;line-height:1.55}
+.trust{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.trust div{border:1px solid var(--line);background:rgba(11,26,48,.8);padding:10px 14px;border-radius:14px;font-size:14px}
+main{max-width:1180px;margin:auto;padding:10px 18px 50px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;position:sticky;top:0;background:rgba(6,16,31,.92);backdrop-filter:blur(10px);padding:14px 0;z-index:5}
+input,select,textarea{width:100%;background:#071426;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit}textarea{min-height:130px;resize:vertical}
+.controls input{flex:1;min-width:220px;width:auto}
+button{background:var(--lime);color:#102006;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;font:inherit}
+button.secondary{background:#12294d;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button.active{background:var(--cyan);color:#04202b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:8px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;transition:.15s}
+.card:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.card .icon{font-size:28px}.card h3{margin:10px 0 6px;font-size:18px}.card p{color:var(--muted);line-height:1.45;margin:0;font-size:14px}
+.tag{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+.fav{float:right;background:transparent;color:var(--amber);padding:2px 6px;font-size:18px}
+#workspace{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--cyan);border-radius:24px;padding:22px}
+#workspace h2{margin:4px 0 6px;font-size:30px}.muted{color:var(--muted);line-height:1.55}.small{font-size:13px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;font-weight:700}
+.result{margin-top:16px;background:#071426;border:1px solid var(--line);border-radius:16px;padding:16px;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.result:empty{display:none}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{background:#12325c;border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:13px}
+.chip.miss{background:#3a1d2b;color:#ffb3c2}.chip.ok{background:#17351f;color:#b6f34c}
+canvas.preview{max-width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:12px;touch-action:none}
+.bar{height:22px;background:#071426;border:1px solid var(--line);border-radius:999px;overflow:hidden;display:flex;margin:12px 0}.bar div{height:100%}
+footer{max-width:1180px;margin:auto;padding:24px 18px 44px;color:var(--muted);line-height:1.6}
+.sample{color:var(--amber);font-weight:800;font-size:11px;letter-spacing:.07em}
+@media(max-width:640px){#workspace{padding:16px}.controls button{padding:10px 12px}}
+</style></head><body>
+<header>
+<span class="badge">29 free tools · No sign-up · No upload</span>
+<h1>FormBharo 📝<br><span>Tension khatm.</span></h1>
+<p class="sub">Sarkari form bharna hai? Photo, signature, age, certificate — sab ready karo, phir official site par apply karo. AI job walo ke liye alag kit hai. Files never leave your device.</p>
+<div class="row" style="max-width:900px">
+ <button id="kit-jobs" onclick="setSection('jobs')" style="text-align:left;padding:20px;border-radius:20px;font-size:18px">🇮🇳 Sarkari Job Kit — FormBharo<br><span style="font-weight:600;font-size:14px">17 tools · Live govt jobs + SSC, UPSC, State PSC, Police, Teacher forms · all 28 states + 8 UTs</span></button>
+ <button id="kit-ai" onclick="setSection('ai')" class="secondary" style="text-align:left;padding:20px;border-radius:20px;font-size:18px">🤖 AI Career Kit<br><span style="font-weight:600;font-size:14px">12 tools · ATS, JD, tokens, RAG, prompts, CTC for SDE → AI Engineers</span></button>
+</div>
+<div class="trust"><div>🔒 <b>Private:</b> files processed locally</div><div>₹0 <b>hosting model:</b> your device does the work</div><div>🇮🇳 <b>Built for India:</b> SSC, UPSC, IBPS, NEET, JEE presets</div><div>🤖 <b>By RajBuildsAI</b> for SDE → AI Engineers</div></div>
+</header>
+<main>
+<div class="controls">
+<input id="search" placeholder="Search tools… e.g. signature, ATS, token, CTC">
+<span id="filters"></span>
+</div>
+<section id="workspace"></section>
+<div class="grid" id="grid"></div>
+</main>
+<footer><b>Important:</b> Exam presets are indicative — always verify the exact size/KB in the official notification before submitting. Salary, tax and LLM-cost outputs are estimates with assumptions shown, not financial advice or live pricing. Sample text inside tools is labelled <span class="sample">SAMPLE</span> and is not saved. Only your ★ favourites are stored in this browser.</footer>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtKB=b=>b<1024?b+' B':(b/1024).toFixed(1)+' KB';
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function downloadText(text,name){download(new Blob([text],{type:'text/plain'}),name)}
+async function copyText(t,btn){await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500)}}
+function loadImage(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function drawCover(ctx,img,w,h){const s=Math.max(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
+function drawContain(ctx,img,w,h,bg='#fff'){ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
+const canvasBlob=(c,q=.92,type='image/jpeg')=>new Promise(r=>c.toBlob(r,type,q));
+async function blobUnderKB(canvas,targetKB){
+  let lo=.05,hi=.96,best=null;
+  for(let i=0;i<14;i++){const q=(lo+hi)/2,b=await canvasBlob(canvas,q);
+    if(b.size<=targetKB*1024){best=b;lo=q}else hi=q}
+  if(best)return best;
+  // shrink dimensions until it fits
+  let scale=.85,src=canvas;
+  while(scale>.15){const c=document.createElement('canvas');c.width=Math.max(20,Math.round(canvas.width*scale));c.height=Math.max(20,Math.round(canvas.height*scale));
+    c.getContext('2d').drawImage(src,0,0,c.width,c.height);const b=await canvasBlob(c,.55);
+    if(b.size<=targetKB*1024)return b;scale*=.8}
+  return canvasBlob(canvas,.35);
+}
+const SKILLS=['python','java','javascript','typescript','react','node.js','sql','postgresql','mongodb','aws','azure','gcp','docker','kubernetes','git','linux','machine learning','deep learning','nlp','computer vision','llm','large language models','rag','langchain','llamaindex','vector database','pinecone','faiss','chromadb','embeddings','transformers','pytorch','tensorflow','scikit-learn','pandas','numpy','fastapi','flask','django','rest api','graphql','microservices','system design','data structures','algorithms','prompt engineering','fine-tuning','lora','hugging face','openai','agents','langgraph','mlops','airflow','spark','kafka','redis','elasticsearch','ci/cd','testing','statistics','a/b testing','power bi','tableau','excel'];
+const findSkills=t=>{const low=' '+t.toLowerCase()+' ';return SKILLS.filter(s=>low.includes(s))};
+const TOOLS=[
+{id:'govt-jobs',cat:'state',icon:'📢',name:'Govt Jobs — Apply Now',desc:'Live sarkari vacancies with last dates and official apply links. Form bharo!'},
+{id:'exam-photo',cat:'india',icon:'🪪',name:'Exam Photo Resizer',desc:'SSC, UPSC, IBPS, NEET, JEE photo presets with exact pixel + KB limits.'},
+{id:'signature',cat:'india',icon:'✍️',name:'Signature Resizer',desc:'Bank, SSC, UPSC and railway signature sizes on a clean white background.'},
+{id:'exact-kb',cat:'india',icon:'🗜️',name:'Compress to Exact KB',desc:'Shrink any photo to 20, 50, 100 or 200 KB for form uploads.'},
+{id:'passport',cat:'india',icon:'📸',name:'Passport Photo Maker',desc:'3.5×4.5 cm photo plus a ready-to-print 8-photo sheet.'},
+{id:'name-date',cat:'india',icon:'🏷️',name:'Name + Date on Photo',desc:'Add your name and photo date strip, as many exam forms require.'},
+{id:'id-sheet',cat:'india',icon:'🖨️',name:'ID Card A4 Print Sheet',desc:'Place Aadhaar/PAN front and back at true card size on A4.'},
+{id:'images-pdf',cat:'india',icon:'📄',name:'Images to PDF',desc:'Combine document photos into one PDF, locally. No upload.'},
+{id:'pii-mask',cat:'india',icon:'🛡️',name:'PII Masker',desc:'Draw boxes to black out Aadhaar, PAN, phone or account numbers.'},
+{id:'ats',cat:'ai',icon:'🎯',name:'ATS Keyword Checker',desc:'Compare your resume text against a JD and see missing skills.'},
+{id:'jd',cat:'ai',icon:'🔍',name:'JD Skill Extractor',desc:'Pull skills, experience, salary hints and red flags from a job post.'},
+{id:'token-cost',cat:'ai',icon:'🧮',name:'LLM Token + Cost Calculator',desc:'Estimate tokens and monthly API cost before you build.'},
+{id:'context',cat:'ai',icon:'🪟',name:'Context Window Visualizer',desc:'See how system prompt, history, RAG docs and output fill the window.'},
+{id:'rag',cat:'ai',icon:'🧩',name:'RAG Chunking Visualizer',desc:'Preview chunk size and overlap on your own text.'},
+{id:'embedding',cat:'ai',icon:'🧭',name:'Embedding Similarity Playground',desc:'Understand cosine similarity with a toy in-browser vector model.'},
+{id:'prompt',cat:'ai',icon:'💬',name:'Prompt Builder',desc:'Build a structured system prompt: role, task, context, constraints.'},
+{id:'json-schema',cat:'ai',icon:'{ }',name:'JSON Schema Generator',desc:'Paste sample JSON, get a schema for structured LLM outputs.'},
+{id:'ctc',cat:'ai',icon:'💰',name:'CTC → In-Hand Calculator',desc:'India salary estimate with PF, variable pay and new-regime tax.'},
+{id:'notice',cat:'ai',icon:'📅',name:'Notice Period Buyout',desc:'Calculate what an early release may cost you.'},
+{id:'linkedin',cat:'ai',icon:'💼',name:'LinkedIn Headline + Banner',desc:'Generate headline options and download a 1584×396 banner.'},
+{id:'interview',cat:'ai',icon:'🎤',name:'Interview Prep Generator',desc:'Turn a JD into skill-wise questions to practise.'},
+{id:'state-hub',cat:'state',icon:'🗺️',name:'State Hub — All 28 States + 8 UTs',desc:'Pick your state: PSC, official portal, language, exams and form checklist.'},
+{id:'state-presets',cat:'state',icon:'🏛️',name:'State PSC Photo + Signature',desc:'APPSC, TGPSC, TNPSC, KPSC, UPPSC, MPSC and more reference presets.'},
+{id:'age-check',cat:'state',icon:'🎂',name:'Age Eligibility Calculator',desc:'Age on cut-off date with category relaxation for state exams.'},
+{id:'cert-checklist',cat:'state',icon:'📋',name:'Certificate Checklist',desc:'Domicile, income, caste and EWS certificate document checklist.'},
+{id:'form-terms',cat:'state',icon:'🗣️',name:'Form Terms in Your Language',desc:'Common application-form words in Telugu, Hindi, Tamil and 9 more languages.'},
+{id:'pay-matrix',cat:'state',icon:'🏦',name:'Govt Pay Matrix Calculator',desc:'7th CPC level pay + DA + HRA estimate for state/central jobs.'},
+{id:'otr-checklist',cat:'state',icon:'🪪',name:'State OTR Profile Checklist',desc:'One Time Registration documents and steps for state PSC portals.'},
+{id:'reservation',cat:'state',icon:'⚖️',name:'Reservation Eligibility Guide',desc:'Home-state vs other-state reservation rules, explained simply.'}];
+let favs=JSON.parse(localStorage.getItem('jobkit-favs')||'[]'),filter='all';
+let section=location.hash==='#ai'?'ai':'jobs';
+const inSection=t=>section==='ai'?t.cat==='ai':(t.cat==='india'||t.cat==='state');
+function setSection(sec){section=sec;filter='all';history.replaceState(null,'','#'+sec);
+ document.querySelector('#kit-jobs').className=sec==='jobs'?'':'secondary';
+ document.querySelector('#kit-ai').className=sec==='ai'?'':'secondary';
+ document.querySelector('#workspace').style.display='none';renderFilters();renderGrid()}
+function renderFilters(){const opts=section==='jobs'
+ ?[['all','All Sarkari Tools'],['india','🇮🇳 India Forms'],['state','🗺️ Statewise'],['fav','★ Favourites']]
+ :[['all','All AI Tools'],['fav','★ Favourites']];
+ document.querySelector('#filters').innerHTML=opts.map(o=>
+  `<button data-filter="${o[0]}" class="${filter===o[0]?'active':'secondary'}">${o[1]}</button>`).join(' ');
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderFilters();renderGrid()})}
+function renderGrid(){
+ const q=$('#search').value.toLowerCase();
+ $('#grid').innerHTML=TOOLS.filter(t=>inSection(t)&&(filter==='all'||t.cat===filter||(filter==='fav'&&favs.includes(t.id)))&&
+  (t.name+' '+t.desc).toLowerCase().includes(q)).map(t=>`
+ <article class="card" onclick="openTool('${t.id}')">
+  <button class="fav" title="Favourite" onclick="event.stopPropagation();toggleFav('${t.id}')">${favs.includes(t.id)?'★':'☆'}</button>
+  <div class="icon">${t.icon}</div><div class="tag">${t.cat==='india'?'India Forms':t.cat==='state'?'Statewise':'AI Job'}</div>
+  <h3>${t.name}</h3><p>${t.desc}</p></article>`).join('')||'<p class="muted">No tools match. Try another search.</p>';
+}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('jobkit-favs',JSON.stringify(favs));renderGrid()}
+$('#search').addEventListener('input',renderGrid);
+
+function openTool(id){
+ const t=TOOLS.find(x=>x.id===id),w=$('#workspace');w.style.display='block';
+ w.innerHTML=`<div class="tag">${t.cat==='india'?'🇮🇳 India Forms':t.cat==='state'?'🗺️ Statewise':'🤖 AI Job'} · Runs in your browser · Nothing uploaded</div>
+ <h2>${t.icon} ${t.name}</h2><p class="muted">${t.desc}</p><div id="tool-body"></div>
+ <p style="margin-top:18px"><button class="ghost" onclick="document.querySelector('#workspace').style.display='none'">Close tool</button></p>`;
+ BUILDERS[id]($('#tool-body'));w.scrollIntoView({behavior:'smooth',block:'start'});
+}
+const fileField=(label,accept='image/*',multiple=false)=>`<div><label>${label}</label><input type="file" accept="${accept}" ${multiple?'multiple':''}></div>`;
+function resultBox(el){el.insertAdjacentHTML('beforeend','<div class="result"></div>');return el.querySelector('.result')}
+const BUILDERS={};
+/* ---------- INDIA FORM TOOLS ---------- */
+function presetTool(el,presets,mode,outName){
+ el.innerHTML=`<div class="row"><div><label>Preset (verify in official notification)</label><select id="preset">
+ ${presets.map((p,i)=>`<option value="${i}">${p.label} — ${p.w}×${p.h}px, max ${p.kb} KB</option>`).join('')}</select></div>
+ ${fileField(mode==='photo'?'Your photo':'Your signature on white paper')}</div>
+ <button id="go">Make it form-ready</button><div id="out"></div>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{
+  const f=el.querySelector('input[type=file]').files[0];if(!f)return out.textContent='Please choose an image first.';
+  const p=presets[+el.querySelector('#preset').value],img=await loadImage(f);
+  const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const ctx=c.getContext('2d');
+  mode==='photo'?drawCover(ctx,img,p.w,p.h):drawContain(ctx,img,p.w,p.h);
+  const blob=await blobUnderKB(c,p.kb);
+  el.querySelector('#out').innerHTML='';const prev=document.createElement('canvas');prev.className='preview';prev.width=p.w;prev.height=p.h;prev.getContext('2d').drawImage(c,0,0);el.querySelector('#out').append(prev);
+  out.innerHTML=`✅ Ready: <b>${p.w}×${p.h}px · ${fmtKB(blob.size)}</b> (limit ${p.kb} KB) — centre-cropped. If your face/signature is cut, re-take with more margin.\n`;
+  const b=document.createElement('button');b.textContent='Download JPG';b.onclick=()=>download(blob,outName);out.append(b);
+ };
+}
+BUILDERS['exam-photo']=el=>presetTool(el,[
+ {label:'SSC / NEET / JEE photo',w:413,h:531,kb:50},{label:'IBPS / SBI photo',w:200,h:230,kb:50},
+ {label:'UPSC photo',w:350,h:350,kb:200},{label:'RRB Railway photo',w:320,h:240,kb:50},
+ {label:'PAN card photo',w:213,h:213,kb:20},{label:'Passport size 3.5×4.5cm',w:413,h:531,kb:100}],'photo','exam-photo.jpg');
+BUILDERS['signature']=el=>presetTool(el,[
+ {label:'IBPS / SBI signature',w:140,h:60,kb:20},{label:'SSC signature',w:708,h:236,kb:20},
+ {label:'UPSC signature',w:500,h:250,kb:100},{label:'RRB signature',w:140,h:60,kb:20},
+ {label:'PAN signature',w:354,h:157,kb:10}],'signature','signature.jpg');
+BUILDERS['exact-kb']=el=>{
+ el.innerHTML=`<div class="row">${fileField('Image')}<div><label>Target size (KB)</label>
+ <select id="kb"><option>20</option><option selected>50</option><option>100</option><option>200</option><option>500</option></select></div>
+ <div><label>Custom KB (optional)</label><input id="custom" type="number" min="5" placeholder="e.g. 35"></div></div>
+ <button id="go">Compress</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const f=el.querySelector('input[type=file]').files[0];if(!f)return out.textContent='Choose an image first.';
+  const kb=+el.querySelector('#custom').value||+el.querySelector('#kb').value,img=await loadImage(f);
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
+  const blob=await blobUnderKB(c,kb);
+  out.innerHTML=`✅ ${fmtKB(f.size)} → <b>${fmtKB(blob.size)}</b> (target ≤ ${kb} KB)\n`;
+  const b=document.createElement('button');b.textContent='Download JPG';b.onclick=()=>download(blob,'compressed-'+kb+'kb.jpg');out.append(b)};
+};
+BUILDERS['passport']=el=>{
+ el.innerHTML=`<div class="row">${fileField('Your photo')}</div><button id="go">Make passport photo + print sheet</button><div id="out"></div>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const f=el.querySelector('input[type=file]').files[0];if(!f)return out.textContent='Choose a photo first.';
+  const img=await loadImage(f),c=document.createElement('canvas');c.width=413;c.height=531;drawCover(c.getContext('2d'),img,413,531);
+  const single=await blobUnderKB(c,100);
+  const sheet=document.createElement('canvas');sheet.width=1240;sheet.height=1754;const s=sheet.getContext('2d');s.fillStyle='#fff';s.fillRect(0,0,1240,1754);
+  for(let r=0;r<4;r++)for(let col=0;col<2;col++)s.drawImage(c,90+col*540,70+r*420,413,531);
+  const sheetBlob=await canvasBlob(sheet,.92);
+  el.querySelector('#out').innerHTML='';const prev=document.createElement('canvas');prev.className='preview';prev.width=413;prev.height=531;prev.getContext('2d').drawImage(c,0,0);el.querySelector('#out').append(prev);
+  out.innerHTML=`✅ Passport photo ready: <b>413×531px · ${fmtKB(single.size)}</b>. Print sheet has 8 copies on A4.\n`;
+  const b1=document.createElement('button');b1.textContent='Download single photo';b1.onclick=()=>download(single,'passport-photo.jpg');
+  const b2=document.createElement('button');b2.className='secondary';b2.textContent='Download A4 print sheet';b2.onclick=()=>download(sheetBlob,'passport-sheet-a4.jpg');
+  out.append(b1,document.createTextNode(' '),b2)};
+};
+BUILDERS['name-date']=el=>{
+ const today=new Date().toISOString().slice(0,10);
+ el.innerHTML=`<div class="row">${fileField('Photo')}<div><label>Your name</label><input id="nm" placeholder="e.g. RAJEEV SAI"></div>
+ <div><label>Date of photo</label><input id="dt" type="date" value="${today}"></div></div>
+ <button id="go">Add name + date strip</button><div id="out"></div>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const f=el.querySelector('input[type=file]').files[0];if(!f)return out.textContent='Choose a photo first.';
+  const img=await loadImage(f),W=600,H=Math.round(600*img.height/img.width),strip=90;
+  const c=document.createElement('canvas');c.width=W;c.height=H+strip;const x=c.getContext('2d');
+  x.drawImage(img,0,0,W,H);x.fillStyle='#fff';x.fillRect(0,H,W,strip);x.fillStyle='#111';x.textAlign='center';
+  x.font='bold 34px Arial';x.fillText((el.querySelector('#nm').value||'YOUR NAME').toUpperCase(),W/2,H+38);
+  x.font='28px Arial';x.fillText(el.querySelector('#dt').value.split('-').reverse().join('-'),W/2,H+74);
+  const blob=await blobUnderKB(c,100);
+  el.querySelector('#out').innerHTML='';const prev=document.createElement('canvas');prev.className='preview';prev.width=W;prev.height=H+strip;prev.getContext('2d').drawImage(c,0,0);el.querySelector('#out').append(prev);
+  out.innerHTML=`✅ Ready · ${fmtKB(blob.size)}\n`;
+  const b=document.createElement('button');b.textContent='Download JPG';b.onclick=()=>download(blob,'photo-name-date.jpg');out.append(b)};
+};
+BUILDERS['id-sheet']=el=>{
+ el.innerHTML=`<div class="row">${fileField('ID front photo')}${fileField('ID back photo')}</div>
+ <button id="go">Make A4 print sheet</button><div id="out"></div>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const [f1,f2]=el.querySelectorAll('input[type=file]');
+  if(!f1.files[0])return out.textContent='Choose at least the front image.';
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1240,1754);
+  const draw=async(file,y)=>{if(!file)return;const img=await loadImage(file);x.save();x.beginPath();x.rect(115,y,1010,638);x.clip();drawCoverAt(x,img,115,y,1010,638);x.restore();x.strokeStyle='#999';x.strokeRect(115,y,1010,638)};
+  const drawCoverAt=(ctx,img,dx,dy,w,h)=>{const s=Math.max(w/img.width,h/img.height);ctx.drawImage(img,dx+(w-img.width*s)/2,dy+(h-img.height*s)/2,img.width*s,img.height*s)};
+  await draw(f1.files[0],180);await draw(f2.files[0],900);
+  const blob=await canvasBlob(c,.92);
+  el.querySelector('#out').innerHTML='';const prev=document.createElement('canvas');prev.className='preview';prev.width=1240;prev.height=1754;prev.style.maxHeight='520px';prev.getContext('2d').drawImage(c,0,0);el.querySelector('#out').append(prev);
+  out.innerHTML='✅ A4 sheet ready at true ID-card size (85.6×54 mm). Print at 100% scale, no “fit to page”.\n';
+  const b=document.createElement('button');b.textContent='Download A4 sheet';b.onclick=()=>download(blob,'id-card-a4.jpg');out.append(b)};
+};
+function imagesToPdf(jpegs){ // jpegs: [{bytes:Uint8Array,w,h}]
+ const enc=new TextEncoder();let parts=[],offsets=[],len=0;
+ const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ push('%PDF-1.4\n');const n=jpegs.length,objs=[];
+ // 1 catalog, 2 pages, then per page: page, content, image
+ const pageIds=jpegs.map((_,i)=>3+i*3);
+ objs[1]=`<< /Type /Catalog /Pages 2 0 R >>`;
+ objs[2]=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${n} >>`;
+ jpegs.forEach((j,i)=>{const pid=pageIds[i],cid=pid+1,iid=pid+2;
+  const scale=Math.min(595/j.w,842/j.h),dw=Math.round(j.w*scale),dh=Math.round(j.h*scale),dx=Math.round((595-dw)/2),dy=Math.round((842-dh)/2);
+  objs[pid]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${iid} 0 R >> >> /Contents ${cid} 0 R >>`;
+  const content=`q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im${i} Do Q`;
+  objs[cid]={dict:`<< /Length ${content.length} >>`,stream:enc.encode(content)};
+  objs[iid]={dict:`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>`,stream:j.bytes};
+ });
+ const total=2+n*3;
+ for(let i=1;i<=total;i++){offsets[i]=len;push(`${i} 0 obj\n`);
+  if(typeof objs[i]==='string')push(objs[i]+'\n');
+  else{push(objs[i].dict+'\nstream\n');push(objs[i].stream);push('\nendstream\n')}
+  push('endobj\n')}
+ const xref=len;push(`xref\n0 ${total+1}\n0000000000 65535 f \n`);
+ for(let i=1;i<=total;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ push(`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+ const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}
+ return new Blob([out],{type:'application/pdf'});
+}
+BUILDERS['images-pdf']=el=>{
+ el.innerHTML=`<div class="row">${fileField('Document photos (select many)','image/*',true)}</div>
+ <button id="go">Combine into PDF</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const files=[...el.querySelector('input[type=file]').files];
+  if(!files.length)return out.textContent='Choose at least one image.';
+  out.textContent='Building PDF locally…';const jpegs=[];
+  for(const f of files){const img=await loadImage(f),c=document.createElement('canvas');
+   const s=Math.min(1,1600/img.width);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+   const blob=await canvasBlob(c,.85);jpegs.push({bytes:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height})}
+  const pdf=imagesToPdf(jpegs);
+  out.innerHTML=`✅ PDF ready: <b>${files.length} page(s) · ${fmtKB(pdf.size)}</b>\n`;
+  const b=document.createElement('button');b.textContent='Download PDF';b.onclick=()=>download(pdf,'documents.pdf');out.append(b)};
+};
+BUILDERS['pii-mask']=el=>{
+ el.innerHTML=`<div class="row">${fileField('Document image')}</div>
+ <p class="muted small">Drag on the image to draw black boxes over Aadhaar/PAN/phone numbers. Then download.</p>
+ <button id="undo" class="secondary">Undo last box</button> <button id="dl">Download masked image</button><div id="out"></div>`;
+ const out=resultBox(el);let canvas=null,boxes=[],start=null;
+ el.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const img=await loadImage(f);canvas=document.createElement('canvas');
+  const s=Math.min(1,1100/img.width);canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);
+  canvas.className='preview';canvas._img=img;boxes=[];redraw();
+  el.querySelector('#out').innerHTML='';el.querySelector('#out').append(canvas);
+  const pos=ev=>{const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*canvas.width/r.width,y:(ev.clientY-r.top)*canvas.height/r.height}};
+  canvas.onpointerdown=ev=>{start=pos(ev);canvas.setPointerCapture(ev.pointerId)};
+  canvas.onpointermove=ev=>{if(!start)return;redraw();const p=pos(ev),x=canvas.getContext('2d');
+   x.strokeStyle='#ff7a7a';x.lineWidth=3;x.strokeRect(start.x,start.y,p.x-start.x,p.y-start.y)};
+  canvas.onpointerup=ev=>{if(!start)return;const p=pos(ev);
+   boxes.push({x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)});start=null;redraw();
+   out.textContent=boxes.length+' area(s) masked. Download when done.'};
+ };
+ function redraw(){if(!canvas)return;const x=canvas.getContext('2d');x.drawImage(canvas._img,0,0,canvas.width,canvas.height);
+  x.fillStyle='#000';boxes.forEach(b=>x.fillRect(b.x,b.y,b.w,b.h))}
+ el.querySelector('#undo').onclick=()=>{boxes.pop();redraw()};
+ el.querySelector('#dl').onclick=async()=>{if(!canvas)return out.textContent='Choose an image first.';
+  download(await canvasBlob(canvas,.92),'masked-document.jpg');out.textContent='✅ Downloaded. Masked areas are permanently blacked out in the downloaded file.'};
+};
+/* ---------- AI JOB TOOLS ---------- */
+const SAMPLE_JD='We need an AI Engineer with Python, LangChain, RAG, vector database, FastAPI, Docker and AWS. 3+ years experience. Experience with embeddings, prompt engineering and REST API required.';
+const SAMPLE_RESUME='Software engineer skilled in Python, JavaScript, React, SQL, Git and REST API. Built dashboards and automation tools.';
+BUILDERS['ats']=el=>{
+ el.innerHTML=`<p><span class="sample">SAMPLE</span> <span class="muted small">text below — replace with yours. Nothing is uploaded or saved.</span></p>
+ <div class="row"><div><label>Your resume text</label><textarea id="resume">${SAMPLE_RESUME}</textarea></div>
+ <div><label>Job description</label><textarea id="jd">${SAMPLE_JD}</textarea></div></div>
+ <button id="go">Check keyword match</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const jdSkills=findSkills(el.querySelector('#jd').value);
+  const mine=findSkills(el.querySelector('#resume').value);
+  const matched=jdSkills.filter(s=>mine.includes(s)),missing=jdSkills.filter(s=>!mine.includes(s));
+  const score=jdSkills.length?Math.round(matched.length/jdSkills.length*100):0;
+  out.innerHTML=`<b>Keyword match: ${score}%</b> (${matched.length}/${jdSkills.length} JD skills found in resume)\n\n✅ Matched<div class="chips">${matched.map(s=>`<span class="chip ok">${esc(s)}</span>`).join('')||'None'}</div>
+  ❌ Missing — add only if you genuinely have them<div class="chips">${missing.map(s=>`<span class="chip miss">${esc(s)}</span>`).join('')||'None 🎉'}</div>
+  <span class="muted small">This checks keywords only, not real ATS ranking. Never fake skills — interviewers will find out.</span>`};
+};
+BUILDERS['jd']=el=>{
+ el.innerHTML=`<p><span class="sample">SAMPLE</span> <span class="muted small">JD below — paste a real one.</span></p>
+ <label>Job description</label><textarea id="jd">${SAMPLE_JD} Salary 18-25 LPA. Location Bengaluru, hybrid. Immediate joiners preferred. Must be a rockstar who can work in a fast-paced environment and wear many hats.</textarea>
+ <p><button id="go">Extract</button></p>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const t=el.querySelector('#jd').value,skills=findSkills(t);
+  const exp=(t.match(/(\d+)\s*\+?\s*(?:-|to)?\s*(\d+)?\s*years?/i)||[])[0]||'Not stated';
+  const sal=(t.match(/(₹|rs\.?|inr|\$)?\s*\d+(\.\d+)?\s*(-|to)?\s*\d*(\.\d+)?\s*(lpa|lakhs?|cr|k|usd|\$)/i)||[])[0]||'Not stated';
+  const flags=['rockstar','ninja','wear many hats','fast-paced','immediate joiner','work hard play hard','family','unlimited leaves','competitive salary']
+   .filter(f=>t.toLowerCase().includes(f));
+  out.innerHTML=`<b>Skills (${skills.length})</b><div class="chips">${skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')||'None detected'}</div>
+  Experience: <b>${esc(exp)}</b>\nSalary hint: <b>${esc(sal)}</b>\n
+  ${flags.length?'⚠️ Watch-out phrases: '+flags.map(esc).join(', ')+'\n<span class="muted small">These often mean unclear scope or long hours — ask in the interview.</span>':'✅ No common red-flag phrases found.'}`};
+};
+BUILDERS['token-cost']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Prompt text (optional, for token estimate)</label><textarea id="txt" placeholder="Paste a prompt…"></textarea></div></div>
+ <div class="row"><div><label>Input tokens / request</label><input id="tin" type="number" value="2000"></div>
+ <div><label>Output tokens / request</label><input id="tout" type="number" value="500"></div>
+ <div><label>Input price $ / 1M tokens</label><input id="pin" type="number" step="0.01" value="0.50"></div>
+ <div><label>Output price $ / 1M tokens</label><input id="pout" type="number" step="0.01" value="1.50"></div>
+ <div><label>Requests / day</label><input id="req" type="number" value="1000"></div>
+ <div><label>USD → INR</label><input id="fx" type="number" value="88"></div></div>
+ <button id="go">Calculate</button> <span class="muted small">Prices are editable examples, not live pricing — check your provider.</span>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const txt=el.querySelector('#txt').value;
+  const est=txt?Math.ceil(txt.length/4):0;
+  const tin=+el.querySelector('#tin').value||est,tout=+el.querySelector('#tout').value;
+  const per=(tin*+el.querySelector('#pin').value+tout*+el.querySelector('#pout').value)/1e6;
+  const day=per*(+el.querySelector('#req').value),fx=+el.querySelector('#fx').value;
+  out.innerHTML=`${txt?`Pasted text ≈ <b>${est.toLocaleString()} tokens</b> (rough chars÷4 estimate)\n`:''}Per request: <b>$${per.toFixed(5)}</b> (₹${(per*fx).toFixed(3)})\nPer day: <b>$${day.toFixed(2)}</b> (₹${Math.round(day*fx).toLocaleString('en-IN')})\nPer month (30d): <b>$${(day*30).toFixed(2)}</b> (₹${Math.round(day*30*fx).toLocaleString('en-IN')})`};
+};
+BUILDERS['context']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Model context window (tokens)</label>
+ <select id="win"><option>8192</option><option>32768</option><option selected>128000</option><option>200000</option><option>1000000</option></select></div>
+ <div><label>System prompt</label><input id="sys" type="number" value="800"></div>
+ <div><label>Chat history</label><input id="hist" type="number" value="6000"></div>
+ <div><label>RAG documents</label><input id="rag" type="number" value="20000"></div>
+ <div><label>Reserved for output</label><input id="out-t" type="number" value="2000"></div></div>
+ <button id="go">Visualize</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const win=+el.querySelector('#win').value;
+  const parts=[['System','#39d5ff',+el.querySelector('#sys').value],['History','#b6f34c',+el.querySelector('#hist').value],
+   ['RAG docs','#ffc857',+el.querySelector('#rag').value],['Output reserve','#ff7a7a',+el.querySelector('#out-t').value]];
+  const used=parts.reduce((a,p)=>a+p[2],0),free=win-used;
+  out.innerHTML=`<div class="bar">${parts.map(p=>`<div style="background:${p[1]};width:${Math.min(100,p[2]/win*100)}%"></div>`).join('')}</div>`+
+   parts.map(p=>`<span style="color:${p[1]}">■</span> ${p[0]}: ${p[2].toLocaleString()} (${(p[2]/win*100).toFixed(1)}%)`).join('\n')+
+   `\n\nUsed: <b>${used.toLocaleString()} / ${win.toLocaleString()}</b> · Free: <b>${free.toLocaleString()}</b> tokens`+
+   (free<0?'\n⚠️ Over the limit — oldest history or docs will be dropped / request will fail.':'\n✅ Fits comfortably.')};
+};
+BUILDERS['rag']=el=>{
+ el.innerHTML=`<p><span class="sample">SAMPLE</span> <span class="muted small">text below — paste your document text.</span></p>
+ <label>Document text</label><textarea id="txt">${'Retrieval Augmented Generation combines search with language models. Documents are split into chunks, converted to embeddings, and stored in a vector database. At query time, the most similar chunks are retrieved and passed to the model as context. Chunk size and overlap strongly affect answer quality. '.repeat(4)}</textarea>
+ <div class="row"><div><label>Chunk size (characters)</label><input id="size" type="number" value="400"></div>
+ <div><label>Overlap (characters)</label><input id="ov" type="number" value="80"></div></div>
+ <button id="go">Preview chunks</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const t=el.querySelector('#txt').value,size=Math.max(50,+el.querySelector('#size').value);
+  const ov=Math.min(size-1,Math.max(0,+el.querySelector('#ov').value)),chunks=[];
+  for(let i=0;i<t.length;i+=size-ov)chunks.push(t.slice(i,i+size));
+  out.innerHTML=`<b>${chunks.length} chunks</b> · ~${Math.ceil(size/4)} tokens each · overlap ${ov} chars\n\n`+
+   chunks.slice(0,12).map((c,i)=>`<b>Chunk ${i+1}</b>\n${esc(c)}`).join('\n\n')+
+   (chunks.length>12?`\n\n… and ${chunks.length-12} more`:'')+
+   `\n\n<span class="muted small">Tip: too small = lost context, too big = noisy retrieval. Start 500–1000 chars, 10–20% overlap, then evaluate.</span>`};
+};
+BUILDERS['embedding']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Sentence A</label><textarea id="a">How do I reset my password?</textarea></div>
+ <div><label>Sentence B</label><textarea id="b">I forgot my login credentials</textarea></div></div>
+ <button id="go">Compare</button> <span class="muted small">Toy hashing vectors for learning — a real embedding model understands meaning, this mostly matches words.</span>`;
+ const out=resultBox(el);
+ const vec=t=>{const v=new Array(64).fill(0);t.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean)
+   .forEach(w=>{let h=0;for(const ch of w)h=(h*31+ch.charCodeAt(0))>>>0;v[h%64]++});return v};
+ el.querySelector('#go').onclick=()=>{const a=vec(el.querySelector('#a').value),b=vec(el.querySelector('#b').value);
+  const dot=a.reduce((s,x,i)=>s+x*b[i],0),na=Math.hypot(...a),nb=Math.hypot(...b),cos=na&&nb?dot/(na*nb):0;
+  out.innerHTML=`Cosine similarity: <b>${cos.toFixed(3)}</b> ${cos>.7?'🟢 very similar':cos>.35?'🟡 somewhat similar':'🔴 not similar'}\n\n`+
+  `1.0 = same direction (near-identical meaning)\n0 = unrelated\n\nIn real RAG, an embedding model turns text into 384–3072 numbers that capture meaning, so “reset password” and “forgot credentials” score high even with different words. This toy version shows the maths, not the semantics.`};
+};
+BUILDERS['prompt']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Role</label><input id="role" value="You are a senior AI engineer and mentor"></div>
+ <div><label>Task</label><input id="task" value="Explain RAG to an SDE in simple English"></div></div>
+ <div class="row"><div><label>Context</label><textarea id="ctx">Audience knows Python and APIs but is new to LLMs.</textarea></div>
+ <div><label>Constraints</label><textarea id="con">Under 200 words. No jargon without explanation. One real example.</textarea></div>
+ <div><label>Output format</label><textarea id="fmt">Hook line, 3 bullet points, one tiny first action.</textarea></div></div>
+ <button id="go">Build prompt</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const p=`# Role\n${el.querySelector('#role').value}\n\n# Task\n${el.querySelector('#task').value}\n\n# Context\n${el.querySelector('#ctx').value}\n\n# Constraints\n${el.querySelector('#con').value}\n\n# Output format\n${el.querySelector('#fmt').value}`;
+  out.innerHTML=esc(p)+'\n\n';const b=document.createElement('button');b.textContent='Copy prompt';b.onclick=()=>copyText(p,b);out.append(b)};
+};
+BUILDERS['json-schema']=el=>{
+ el.innerHTML=`<label>Sample JSON</label><textarea id="j">{"name":"Rajiv","role":"AI Engineer","skills":["Python","RAG"],"experience_years":6,"remote":true}</textarea>
+ <p><button id="go">Generate schema</button></p>`;const out=resultBox(el);
+ const schema=v=>Array.isArray(v)?{type:'array',items:v.length?schema(v[0]):{}}:
+  v===null?{type:'null'}:typeof v==='object'?{type:'object',properties:Object.fromEntries(Object.entries(v).map(([k,val])=>[k,schema(val)])),required:Object.keys(v),additionalProperties:false}:
+  {type:Number.isInteger(v)?'integer':typeof v};
+ el.querySelector('#go').onclick=()=>{try{const s=JSON.stringify(schema(JSON.parse(el.querySelector('#j').value)),null,2);
+   out.innerHTML=esc(s)+'\n\n';const b=document.createElement('button');b.textContent='Copy schema';b.onclick=()=>copyText(s,b);out.append(b)}
+  catch(e){out.textContent='⚠️ Invalid JSON: '+e.message}};
+};
+BUILDERS['ctc']=el=>{
+ el.innerHTML=`<div class="row"><div><label>CTC (₹ lakh / year)</label><input id="ctc" type="number" value="24"></div>
+ <div><label>Basic (% of fixed)</label><input id="basic" type="number" value="40"></div>
+ <div><label>Variable (% of CTC)</label><input id="var" type="number" value="10"></div></div>
+ <button id="go">Estimate in-hand</button> <span class="muted small">Estimate only — actual depends on your salary structure, regime, deductions and employer PF policy.</span>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const ctc=+el.querySelector('#ctc').value*100000;
+  const variable=ctc*(+el.querySelector('#var').value/100),fixed=ctc-variable;
+  const basic=fixed*(+el.querySelector('#basic').value/100);
+  const empPF=Math.min(basic*.12,21600),erPF=empPF,gratuity=basic*.0481;
+  const gross=fixed-erPF-gratuity;
+  let taxable=Math.max(0,gross+variable-75000);
+  const slabs=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+  let tax=0,prev=0;for(const[cap,rate]of slabs){if(taxable>prev)tax+=(Math.min(taxable,cap)-prev)*rate;prev=cap}
+  if(taxable<=1200000)tax=0;tax*=1.04;
+  const monthly=(gross-empPF-2400-tax)/12;
+  const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+  out.innerHTML=`Fixed pay: <b>${inr(fixed)}/yr</b> · Variable: <b>${inr(variable)}/yr</b>\nGross salary: ${inr(gross)}/yr\nEmployee PF: ${inr(empPF)}/yr · Professional tax: ₹2,400/yr\nEstimated income tax (new regime, incl. cess): ${inr(tax)}/yr\n\n💰 Estimated monthly in-hand (fixed part): <b>${inr(monthly)}</b>\nVariable, if paid fully, adds about ${inr(variable/12)}/month equivalent.`};
+};
+BUILDERS['notice']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Monthly gross salary (₹)</label><input id="sal" type="number" value="150000"></div>
+ <div><label>Notice period (days)</label><input id="np" type="number" value="90"></div>
+ <div><label>Days you will serve</label><input id="serve" type="number" value="30"></div>
+ <div><label>Unused leave days (adjustable)</label><input id="leave" type="number" value="10"></div></div>
+ <button id="go">Calculate buyout</button> <span class="muted small">Estimate — check your offer letter: some companies charge basic only, some gross, some allow leave adjustment.</span>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const perDay=+el.querySelector('#sal').value/30;
+  const short=Math.max(0,+el.querySelector('#np').value-+el.querySelector('#serve').value-+el.querySelector('#leave').value);
+  out.innerHTML=`Per-day salary: <b>₹${Math.round(perDay).toLocaleString('en-IN')}</b>\nShortfall after served days + leave: <b>${short} days</b>\n\n💸 Estimated buyout: <b>₹${Math.round(perDay*short).toLocaleString('en-IN')}</b>\nTip: ask the new employer to reimburse it as a joining bonus — many do for AI roles.`};
+};
+BUILDERS['linkedin']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Your name</label><input id="nm" value="Rajiv Sai"></div>
+ <div><label>Current role</label><input id="role" value="AI Lead"></div>
+ <div><label>Top skills (comma separated)</label><input id="sk" value="LLMs, RAG, Agents, Python"></div>
+ <div><label>Who you help / goal</label><input id="goal" value="Helping SDEs become AI Engineers"></div></div>
+ <button id="go">Generate headlines + banner</button><div id="out"></div>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const nm=el.querySelector('#nm').value,role=el.querySelector('#role').value,
+   sk=el.querySelector('#sk').value,goal=el.querySelector('#goal').value;
+  const heads=[`${role} | ${sk} | ${goal}`,`${role} building production AI systems | ${sk}`,
+   `${goal} | ${role} | ${sk.split(',')[0]} • ${sk.split(',')[1]||''}`];
+  const c=document.createElement('canvas');c.width=1584;c.height=396;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1584,396);g.addColorStop(0,'#06101f');g.addColorStop(1,'#123a6b');
+  x.fillStyle=g;x.fillRect(0,0,1584,396);x.fillStyle='#b6f34c';x.font='bold 72px Arial';x.fillText(nm,70,150);
+  x.fillStyle='#fff';x.font='44px Arial';x.fillText(role+'  ·  '+sk,70,225);
+  x.fillStyle='#9db4d4';x.font='38px Arial';x.fillText(goal,70,300);
+  const blob=await canvasBlob(c,.95,'image/png');
+  el.querySelector('#out').innerHTML='';const prev=document.createElement('canvas');prev.className='preview';prev.width=1584;prev.height=396;prev.getContext('2d').drawImage(c,0,0);el.querySelector('#out').append(prev);
+  out.innerHTML='<b>Headline options</b>\n'+heads.map((h,i)=>`${i+1}. ${esc(h)}`).join('\n')+'\n\n';
+  const b=document.createElement('button');b.textContent='Download banner PNG';b.onclick=()=>download(blob,'linkedin-banner.png');out.append(b)};
+};
+BUILDERS['interview']=el=>{
+ const BANK={'python':'Explain decorators and generators with a production example.','llm':'How do tokens, context windows and temperature affect output quality and cost?',
+ 'rag':'Design a RAG system: chunking, embeddings, retrieval, reranking and evaluation.','langchain':'When would you use LangChain vs writing the orchestration yourself?',
+ 'vector database':'How do you choose between FAISS, Chroma and Pinecone?','embeddings':'How do you evaluate embedding quality for your domain?',
+ 'fastapi':'How do you stream LLM responses from FastAPI and handle timeouts?','docker':'Walk through containerising an AI service for production.',
+ 'aws':'Design deployment for an LLM app on AWS with cost controls.','machine learning':'How do you detect and handle data drift in production?',
+ 'prompt engineering':'How do you version, test and evaluate prompts?','agents':'When is an agent better than a fixed workflow? What are the failure modes?',
+ 'sql':'Write a query to find the second-highest salary per department.','system design':'Design a system serving 1M AI chat requests/day.'};
+ el.innerHTML=`<p><span class="sample">SAMPLE</span> <span class="muted small">JD below — paste a real one.</span></p>
+ <label>Job description</label><textarea id="jd">${SAMPLE_JD}</textarea>
+ <p><button id="go">Generate prep questions</button></p>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const skills=findSkills(el.querySelector('#jd').value);
+  const qs=skills.filter(s=>BANK[s]).map(s=>`[${s}] ${BANK[s]}`);
+  const generic=['Tell me about the hardest production bug you fixed.','Explain one project end-to-end: problem, architecture, trade-offs, metrics.','How do you keep up with AI changes without chasing hype?'];
+  const all=[...qs,...generic];
+  out.innerHTML=`<b>${all.length} questions for this JD</b>\n\n`+all.map((q,i)=>`${i+1}. ${esc(q)}`).join('\n\n')+'\n\n';
+  const b=document.createElement('button');b.textContent='Download as Markdown';b.onclick=()=>downloadText('# Interview Prep\n\n'+all.map((q,i)=>`${i+1}. ${q}`).join('\n'),'interview-prep.md');out.append(b)};
+};
+/* ---------- STATEWISE TOOLS ---------- */
+// [state, capital, main language, PSC/board, official portal domain or '' if not yet verified]
+const STATES=[
+['Andhra Pradesh','Amaravati','Telugu','APPSC','psc.ap.gov.in'],['Arunachal Pradesh','Itanagar','English','APPSC','appsc.gov.in'],
+['Assam','Dispur','Assamese','APSC','apsc.nic.in'],['Bihar','Patna','Hindi','BPSC','bpsc.bihar.gov.in'],
+['Chhattisgarh','Raipur','Hindi','CGPSC','psc.cg.gov.in'],['Goa','Panaji','Konkani','Goa PSC',''],
+['Gujarat','Gandhinagar','Gujarati','GPSC','gpsc.gujarat.gov.in'],['Haryana','Chandigarh','Hindi','HPSC','hpsc.gov.in'],
+['Himachal Pradesh','Shimla','Hindi','HPPSC',''],['Jharkhand','Ranchi','Hindi','JPSC','jpsc.gov.in'],
+['Karnataka','Bengaluru','Kannada','KPSC','kpsc.kar.nic.in'],['Kerala','Thiruvananthapuram','Malayalam','Kerala PSC','keralapsc.gov.in'],
+['Madhya Pradesh','Bhopal','Hindi','MPPSC','mppsc.mp.gov.in'],['Maharashtra','Mumbai','Marathi','MPSC','mpsc.gov.in'],
+['Manipur','Imphal','Manipuri','Manipur PSC','mpscmanipur.gov.in'],['Meghalaya','Shillong','English','Meghalaya PSC','mpsc.meghalaya.gov.in'],
+['Mizoram','Aizawl','Mizo','Mizoram PSC','mpsc.mizoram.gov.in'],['Nagaland','Kohima','English','NPSC',''],
+['Odisha','Bhubaneswar','Odia','OPSC',''],['Punjab','Chandigarh','Punjabi','PPSC','ppsc.gov.in'],
+['Rajasthan','Jaipur','Hindi','RPSC','rpsc.rajasthan.gov.in'],['Sikkim','Gangtok','Nepali','Sikkim PSC',''],
+['Tamil Nadu','Chennai','Tamil','TNPSC','tnpsc.gov.in'],['Telangana','Hyderabad','Telugu','TGPSC','tgpsc.gov.in'],
+['Tripura','Agartala','Bengali','TPSC','tpsc.tripura.gov.in'],['Uttar Pradesh','Lucknow','Hindi','UPPSC','uppsc.up.nic.in'],
+['Uttarakhand','Dehradun','Hindi','UKPSC','ukpsc.net.in'],['West Bengal','Kolkata','Bengali','WBPSC','psc.wb.gov.in'],
+['Andaman & Nicobar (UT)','Port Blair','Hindi / English','UT Administration',''],['Chandigarh (UT)','Chandigarh','Hindi / Punjabi','UT Administration',''],
+['Dadra & Nagar Haveli and Daman & Diu (UT)','Daman','Gujarati / Hindi','UT Administration',''],['Delhi (NCT)','New Delhi','Hindi','DSSSB',''],
+['Jammu & Kashmir (UT)','Srinagar / Jammu','Urdu / Hindi','JKPSC',''],['Ladakh (UT)','Leh','Hindi / English','UT Administration',''],
+['Lakshadweep (UT)','Kavaratti','Malayalam','UT Administration',''],['Puducherry (UT)','Puducherry','Tamil','UT Administration','']];
+const stateOptions=sel=>STATES.map(s=>`<option ${s[0]===sel?'selected':''}>${s[0]}</option>`).join('');
+BUILDERS['state-hub']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Your state / UT</label><select id="st">${stateOptions('Andhra Pradesh')}</select></div></div>
+ <button id="go">Show my state kit</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const s=STATES.find(x=>x[0]===el.querySelector('#st').value);
+  out.innerHTML=`<b style="font-size:20px">${esc(s[0])}</b>\nCapital: ${esc(s[1])} · Main language: ${esc(s[2])}\nRecruitment body: <b>${esc(s[3])}</b>\n`+
+  (s[4]?`Official portal: <a href="https://${s[4]}" target="_blank" rel="noopener">${s[4]}</a> <span class="muted small">(apply only on official .gov.in / .nic.in sites)</span>\n`
+       :`Official portal: <span class="sample">NOT VERIFIED YET</span> <span class="muted small">— search the official ${esc(s[3])} .gov.in site; do not trust look-alike job sites.</span>\n`)+
+  `\n<b>Typical state exams:</b> ${esc(s[3])} civil services, state police constable/SI, teacher eligibility (TET), SSC-equivalent subordinate services, court/clerk posts.\n\n`+
+  `<b>Before you apply, keep ready:</b> passport photo, signature (black ink, white paper), Aadhaar, education certificates, caste/EWS/income certificate if claiming reservation, domicile proof.\n\n`;
+  const b1=document.createElement('button');b1.textContent='Open State PSC Photo + Signature';b1.onclick=()=>openTool('state-presets');
+  const b2=document.createElement('button');b2.className='secondary';b2.textContent='Certificate Checklist';b2.onclick=()=>openTool('cert-checklist');
+  out.append(b1,document.createTextNode(' '),b2)};
+};
+// Reference presets gathered Dec 2026 from published guides — always verify in the official notification.
+const STATE_PRESETS=[
+ {label:'APPSC (Andhra Pradesh) OTPR',pw:372,ph:492,pkb:50,sw:372,sh:164,skb:30,note:'Photo 3.5×4.5cm, signature 3.5×1.5cm.'},
+ {label:'TGPSC (Telangana) OTR',pw:275,ph:354,pkb:50,sw:275,sh:118,skb:30,note:''},
+ {label:'TNPSC (Tamil Nadu)',pw:130,ph:170,pkb:50,sw:230,sh:75,skb:20,note:'Some TNPSC forms want name + date on the photo.'},
+ {label:'KPSC (Karnataka)',pw:200,ph:250,pkb:200,sw:140,sh:80,skb:70,note:''},
+ {label:'Kerala PSC',pw:150,ph:200,pkb:30,sw:150,sh:100,skb:30,note:'Kerala PSC profile (Thulasi) photo rules are strict — check background/date rules.'},
+ {label:'UPPSC (Uttar Pradesh) OTR',pw:394,ph:472,pkb:50,sw:472,sh:236,skb:30,note:'Photo 5×6cm at 200 DPI, signature 6×3cm.'},
+ {label:'MPSC (Maharashtra)',pw:200,ph:230,pkb:50,sw:140,sh:60,skb:50,note:'Photo 3.5×4.5cm; plain background as per notice.'},
+ {label:'MPPSC (Madhya Pradesh)',pw:275,ph:354,pkb:100,sw:275,sh:118,skb:100,note:''},
+ {label:'RPSC (Rajasthan)',pw:413,ph:531,pkb:100,sw:700,sh:200,skb:50,note:'Signature approx 7×2cm.'},
+ {label:'WBPSC (West Bengal)',pw:413,ph:531,pkb:100,sw:140,sh:60,skb:50,note:''},
+ {label:'BPSC (Bihar) — signature focus',pw:413,ph:531,pkb:50,sw:200,sh:100,skb:20,note:'BPSC often captures photo live by webcam and wants Hindi + English signatures. Prepare both.'},
+ {label:'APSC (Assam)',pw:150,ph:200,pkb:150,sw:150,sh:100,skb:150,note:''},
+ {label:'Generic State PSC',pw:413,ph:531,pkb:50,sw:140,sh:60,skb:20,note:'Fallback when your board is not listed — verify sizes in the notice.'}];
+BUILDERS['state-presets']=el=>{
+ el.innerHTML=`<div class="row"><div><label>State PSC preset (reference — verify in notification)</label><select id="preset">
+ ${STATE_PRESETS.map((p,i)=>`<option value="${i}">${p.label}</option>`).join('')}</select></div>
+ ${fileField('Your photo')}${fileField('Your signature')}</div>
+ <button id="go">Make photo + signature</button><div id="out"></div>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=async()=>{const p=STATE_PRESETS[+el.querySelector('#preset').value];
+  const [pf,sf]=el.querySelectorAll('input[type=file]');
+  if(!pf.files[0]&&!sf.files[0])return out.textContent='Choose a photo and/or signature first.';
+  out.innerHTML=`<b>${esc(p.label)}</b> — photo ${p.pw}×${p.ph}px ≤${p.pkb}KB · signature ${p.sw}×${p.sh}px ≤${p.skb}KB\n${p.note?esc(p.note)+'\n':''}\n`;
+  const make=async(file,w,h,kb,mode,name,label)=>{if(!file)return;const img=await loadImage(file);
+   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+   mode==='photo'?drawCover(x,img,w,h):drawContain(x,img,w,h);
+   const blob=await blobUnderKB(c,kb);
+   const line=document.createElement('div');line.innerHTML=`✅ ${label}: <b>${w}×${h}px · ${fmtKB(blob.size)}</b> `;
+   const b=document.createElement('button');b.textContent='Download '+label;b.onclick=()=>download(blob,name);
+   line.append(b);out.append(line)};
+  await make(pf.files[0],p.pw,p.ph,p.pkb,'photo','state-photo.jpg','Photo');
+  await make(sf.files[0],p.sw,p.sh,p.skb,'sign','state-signature.jpg','Signature');
+  out.insertAdjacentHTML('beforeend','\n<span class="muted small">Reference preset only. If the notification shows different px/KB, use Exact-KB Compressor with those numbers.</span>')};
+};
+BUILDERS['age-check']=el=>{
+ const today=new Date().toISOString().slice(0,10);
+ el.innerHTML=`<div class="row"><div><label>Date of birth</label><input id="dob" type="date" value="2002-06-15"></div>
+ <div><label>Age cut-off date (from notification)</label><input id="cut" type="date" value="${today}"></div>
+ <div><label>Minimum age</label><input id="min" type="number" value="18"></div>
+ <div><label>Maximum age (general)</label><input id="max" type="number" value="32"></div>
+ <div><label>Your category relaxation (years)</label><select id="rel">
+  <option value="0">General / EWS — 0</option><option value="3">OBC — typically +3</option>
+  <option value="5">SC / ST — typically +5</option><option value="10">PwD — typically +10</option></select></div></div>
+ <button id="go">Check eligibility</button> <span class="muted small">Relaxations vary by state/exam — edit by choosing closest, verify in notification.</span>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const dob=new Date(el.querySelector('#dob').value),cut=new Date(el.querySelector('#cut').value);
+  if(isNaN(dob)||isNaN(cut))return out.textContent='Enter both dates.';
+  let age=cut.getFullYear()-dob.getFullYear();const m=cut.getMonth()-dob.getMonth();
+  if(m<0||(m===0&&cut.getDate()<dob.getDate()))age--;
+  const max=+el.querySelector('#max').value+ +el.querySelector('#rel').value,min=+el.querySelector('#min').value;
+  const ok=age>=min&&age<=max;
+  out.innerHTML=`Age on cut-off date: <b>${age} years</b>\nAllowed range for you: <b>${min}–${max} years</b>\n\n${ok?'✅ <b>Eligible by age</b> (other criteria still apply).':'❌ <b>Not eligible by age</b> for this cut-off.'}`+
+  (age<min?`\nYou reach ${min} on ${new Date(dob.getFullYear()+min,dob.getMonth(),dob.getDate()).toDateString()}.`:'')};
+};
+BUILDERS['cert-checklist']=el=>{
+ const DOCS={domicile:['Aadhaar card','Ration card / voter ID of family','School records showing state schooling','Birth certificate or SSC memo','Address proof (electricity bill / bank passbook)','Passport-size photo'],
+  income:['Aadhaar card','Salary slips / Form 16 or income declaration','Bank passbook (last 6–12 months)','Land records if agriculture income','Ration card','Passport-size photo'],
+  caste:['Aadhaar card','Father/relative caste certificate','School TC / SSC memo with caste entry','Ration card','Address proof','Passport-size photo'],
+  ews:['Aadhaar card','Income proof of family (below limit in notification)','Land/property declaration','Ration card','Address proof','Passport-size photo']};
+ el.innerHTML=`<div class="row"><div><label>State</label><select id="st">${stateOptions('Andhra Pradesh')}</select></div>
+ <div><label>Certificate</label><select id="cert"><option value="domicile">Domicile / Residence</option>
+ <option value="income">Income</option><option value="caste">Caste (SC/ST/OBC)</option><option value="ews">EWS</option></select></div></div>
+ <button id="go">Generate checklist</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const st=el.querySelector('#st').value,cert=el.querySelector('#cert');
+  const items=DOCS[cert.value];
+  const text=`${cert.options[cert.selectedIndex].text} Certificate — ${st}\n\nDocuments to keep ready:\n`+
+   items.map((d,i)=>`${i+1}. ${d}`).join('\n')+
+   `\n\nWhere: your state e-District / MeeSeva / CSC / Tahsildar office portal (official .gov.in only).\nNote: exact list varies by state and district — confirm on the official portal before visiting.`;
+  out.innerHTML=esc(text)+'\n\n';const b=document.createElement('button');b.textContent='Download checklist';
+  b.onclick=()=>downloadText(text,'certificate-checklist.txt');out.append(b)};
+};
+const FORM_TERMS={
+ English:['Full Name','Father’s Name','Date of Birth','Address','Photo','Signature','Upload','Submit','Application Form','Exam','Category','Mobile Number'],
+ Telugu:['పూర్తి పేరు','తండ్రి పేరు','పుట్టిన తేదీ','చిరునామా','ఫోటో','సంతకం','అప్‌లోడ్ చేయండి','సమర్పించండి','దరఖాస్తు ఫారం','పరీక్ష','వర్గం','మొబైల్ నంబర్'],
+ Hindi:['पूरा नाम','पिता का नाम','जन्म तिथि','पता','फोटो','हस्ताक्षर','अपलोड करें','जमा करें','आवेदन पत्र','परीक्षा','श्रेणी','मोबाइल नंबर'],
+ Tamil:['முழு பெயர்','தந்தை பெயர்','பிறந்த தேதி','முகவரி','புகைப்படம்','கையொப்பம்','பதிவேற்று','சமர்ப்பி','விண்ணப்பப் படிவம்','தேர்வு','பிரிவு','கைபேசி எண்'],
+ Kannada:['ಪೂರ್ಣ ಹೆಸರು','ತಂದೆಯ ಹೆಸರು','ಜನ್ಮ ದಿನಾಂಕ','ವಿಳಾಸ','ಫೋಟೋ','ಸಹಿ','ಅಪ್‌ಲೋಡ್ ಮಾಡಿ','ಸಲ್ಲಿಸಿ','ಅರ್ಜಿ ನಮೂನೆ','ಪರೀಕ್ಷೆ','ವರ್ಗ','ಮೊಬೈಲ್ ಸಂಖ್ಯೆ'],
+ Malayalam:['മുഴുവൻ പേര്','പിതാവിന്റെ പേര്','ജനനത്തീയതി','വിലാസം','ഫോട്ടോ','ഒപ്പ്','അപ്‌ലോഡ് ചെയ്യുക','സമർപ്പിക്കുക','അപേക്ഷാ ഫോം','പരീക്ഷ','വിഭാഗം','മൊബൈൽ നമ്പർ'],
+ Bengali:['পুরো নাম','পিতার নাম','জন্ম তারিখ','ঠিকানা','ছবি','স্বাক্ষর','আপলোড করুন','জমা দিন','আবেদন ফর্ম','পরীক্ষা','বিভাগ','মোবাইল নম্বর'],
+ Marathi:['पूर्ण नाव','वडिलांचे नाव','जन्मतारीख','पत्ता','फोटो','स्वाक्षरी','अपलोड करा','सादर करा','अर्ज','परीक्षा','प्रवर्ग','मोबाईल नंबर'],
+ Gujarati:['પૂરું નામ','પિતાનું નામ','જન્મ તારીખ','સરનામું','ફોટો','સહી','અપલોડ કરો','સબમિટ કરો','અરજી ફોર્મ','પરીક્ષા','વર્ગ','મોબાઇલ નંબર'],
+ Punjabi:['ਪੂਰਾ ਨਾਮ','ਪਿਤਾ ਦਾ ਨਾਮ','ਜਨਮ ਮਿਤੀ','ਪਤਾ','ਫੋਟੋ','ਦਸਤਖਤ','ਅਪਲੋਡ ਕਰੋ','ਜਮ੍ਹਾਂ ਕਰੋ','ਅਰਜ਼ੀ ਫਾਰਮ','ਪ੍ਰੀਖਿਆ','ਸ਼੍ਰੇਣੀ','ਮੋਬਾਈਲ ਨੰਬਰ'],
+ Odia:['ପୂର୍ଣ୍ଣ ନାମ','ପିତାଙ୍କ ନାମ','ଜନ୍ମ ତାରିଖ','ଠିକଣା','ଫଟୋ','ଦସ୍ତଖତ','ଅପଲୋଡ୍ କରନ୍ତୁ','ଦାଖଲ କରନ୍ତୁ','ଆବେଦନ ଫର୍ମ','ପରୀକ୍ଷା','ବର୍ଗ','ମୋବାଇଲ ନମ୍ବର'],
+ Assamese:['সম্পূৰ্ণ নাম','পিতৃৰ নাম','জন্ম তাৰিখ','ঠিকনা','ফটো','স্বাক্ষৰ','আপলোড কৰক','দাখিল কৰক','আবেদন পত্ৰ','পৰীক্ষা','শ্ৰেণী','মোবাইল নম্বৰ'],
+ Urdu:['پورا نام','والد کا نام','تاریخ پیدائش','پتہ','تصویر','دستخط','اپ لوڈ کریں','جمع کریں','درخواست فارم','امتحان','زمرہ','موبائل نمبر']};
+BUILDERS['form-terms']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Language</label><select id="lang">${Object.keys(FORM_TERMS).filter(l=>l!=='English').map(l=>`<option>${l}</option>`).join('')}</select></div></div>
+ <button id="go">Show form terms</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const lang=el.querySelector('#lang').value;
+  out.innerHTML=`<b>English → ${esc(lang)}</b>\n\n`+FORM_TERMS.English.map((t,i)=>`${esc(t)}  →  <b>${esc(FORM_TERMS[lang][i])}</b>`).join('\n')};
+};
+BUILDERS['pay-matrix']=el=>{
+ const LEVELS=[18000,19900,21700,25500,29200,35400,44900,47600,53100,56100,67700,78800,123100,131100,144200,182200,205400,225000];
+ el.innerHTML=`<div class="row"><div><label>Pay Level (7th CPC)</label><select id="lvl">
+ ${LEVELS.map((v,i)=>`<option value="${i}">Level ${i+1} — ₹${v.toLocaleString('en-IN')}</option>`).join('')}</select></div>
+ <div><label>DA % (editable)</label><input id="da" type="number" value="58"></div>
+ <div><label>HRA %</label><select id="hra"><option value="30">30% — X city (metro)</option>
+ <option value="20">20% — Y city</option><option value="10">10% — Z city / rural</option></select></div></div>
+ <button id="go">Estimate gross pay</button> <span class="muted small">Estimate only. DA/HRA rates and state pay rules change — verify with the notification / finance dept.</span>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const basic=LEVELS[+el.querySelector('#lvl').value];
+  const da=basic*(+el.querySelector('#da').value/100),hra=basic*(+el.querySelector('#hra').value/100);
+  const gross=basic+da+hra,inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+  out.innerHTML=`Basic pay: <b>${inr(basic)}</b>\nDA: ${inr(da)} · HRA: ${inr(hra)}\n\n💰 Estimated gross: <b>${inr(gross)}/month</b> (${inr(gross*12)}/year)\n<span class="muted small">Before NPS/PF, tax and other deductions. Transport and other allowances extra.</span>`};
+};
+BUILDERS['otr-checklist']=el=>{
+ el.innerHTML=`<div class="row"><div><label>State</label><select id="st">${stateOptions('Telangana')}</select></div></div>
+ <button id="go">Generate OTR checklist</button>`;const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const s=STATES.find(x=>x[0]===el.querySelector('#st').value);
+  const text=`One Time Registration (OTR) — ${s[0]} (${s[3]})\n\nKeep ready before you start:\n`+
+  ['Active mobile number + email (OTP will come here)','Aadhaar card','Passport-size photo (recent, plain background)','Signature in black ink on white paper','SSC / 10th memo (name + DOB exactly as printed)','Degree / education certificates with marks','Caste / EWS / income certificate if claiming reservation','Domicile / local status proof','Bank details if the portal asks'].map((d,i)=>`${i+1}. ${d}`).join('\n')+
+  `\n\nSteps:\n1. Register on the official portal${s[4]?' ('+s[4]+')':' (.gov.in only — verify the link)'}\n2. Fill personal + education details exactly as in certificates\n3. Upload photo + signature in the portal's px/KB limits (use our State PSC preset tool)\n4. Preview everything before final submit — OTR edits are limited later\n5. Save the OTR / registration number safely`;
+  out.innerHTML=esc(text)+'\n\n';const b=document.createElement('button');b.textContent='Download checklist';
+  b.onclick=()=>downloadText(text,'otr-checklist.txt');out.append(b)};
+};
+BUILDERS['reservation']=el=>{
+ el.innerHTML=`<div class="row"><div><label>Your home state (domicile)</label><select id="home">${stateOptions('Andhra Pradesh')}</select></div>
+ <div><label>State whose exam you want to apply</label><select id="apply">${stateOptions('Telangana')}</select></div>
+ <div><label>Your category</label><select id="cat"><option>General</option><option>EWS</option><option>OBC</option><option>SC</option><option>ST</option></select></div></div>
+ <button id="go">Explain my case</button> <span class="muted small">General guidance only — the notification is final.</span>`;
+ const out=resultBox(el);
+ el.querySelector('#go').onclick=()=>{const home=el.querySelector('#home').value,apply=el.querySelector('#apply').value,cat=el.querySelector('#cat').value;
+  if(home===apply)out.innerHTML=`✅ <b>Same state.</b> You can generally claim ${esc(cat)} reservation, fee concession and age relaxation in ${esc(apply)} state exams, with valid certificates from ${esc(home)}. Keep domicile + category certificates ready and check validity dates.`;
+  else out.innerHTML=`⚠️ <b>Different state.</b> In most ${esc(apply)} state exams, reservation, fee concession and age relaxation are only for ${esc(apply)} domicile candidates. As a ${esc(home)} candidate you will usually compete in the <b>Open / General</b> category there, even if you are ${esc(cat)} at home.\n\nExceptions exist (some posts, central exams like SSC/UPSC/bank/railway use central lists). Always read the notification's domicile + reservation section before paying the fee.`};
+};
+
+/* ---------- FORMBHARO GOVT JOBS BOARD v2 — segregated & organised ---------- */
+// Curated 28 Dec 2026 from public listings; ALWAYS verify dates/eligibility on the official portal.
+let GOVT_JOBS=[
+ // cat: Central | State PSC | Police | Bank | Railway | Defence | PSU | Education | Court | Apprentice
+ {title:'BHEL Engineer / Executive Trainee + Supervisor Trainee',org:'BHEL',cat:'PSU',state:'All India',posts:415,qual:'B.E./B.Tech / Diploma',level:'BTech',last:'2026-12-28',portal:'bhel.com',status:'open',note:'Closing today — check time on official site.'},
+ {title:'Bank of Baroda Professionals (Regular + Contract)',org:'Bank of Baroda',cat:'Bank',state:'All India',posts:243,qual:'Graduate / PG as per post',level:'Graduate',last:'2026-12-28',portal:'bankofbaroda.in',status:'open',note:'Closing today.'},
+ {title:'SBI Specialist Cadre Officer (Rajbhasha Adhikari)',org:'State Bank of India',cat:'Bank',state:'All India',posts:21,qual:'Graduate (Hindi/English)',level:'Graduate',last:'2026-12-30',portal:'sbi.co.in',status:'open',note:'Last date extended.'},
+ {title:'GSTAT Member',org:'GST Appellate Tribunal',cat:'Central',state:'All India',posts:20,qual:'As per notification',level:'PG',last:'2026-12-30',portal:'gstat.gov.in',status:'open',note:''},
+ {title:'UKSSSC Constable & Other Posts',org:'UKSSSC',cat:'Police',state:'Uttarakhand',posts:null,qual:'12th Pass',level:'12th',last:'2026-12-30',portal:'sssc.uk.gov.in',status:'open',note:'Check post-wise vacancies on official site.'},
+ {title:'BPSC Assistant Education Development Officer (AEDO)',org:'Bihar PSC',cat:'Education',state:'Bihar',posts:935,qual:'Any Graduate',level:'Graduate',last:'2026-12-31',portal:'bpsc.bihar.gov.in',status:'open',note:'Prepare Hindi + English signature.'},
+ {title:'Bank of Maharashtra Generalist Officer Scale-II',org:'Bank of Maharashtra',cat:'Bank',state:'All India',posts:500,qual:'Graduate + experience',level:'Graduate',last:'2026-12-31',portal:'bankofmaharashtra.in',status:'open',note:''},
+ {title:'UKSSSC Sub-Inspector Civil Police',org:'UKSSSC',cat:'Police',state:'Uttarakhand',posts:null,qual:'Any Graduate',level:'Graduate',last:'2026-12-31',portal:'sssc.uk.gov.in',status:'open',note:''},
+ {title:'BSF Sub-Inspector (LDCE)',org:'Border Security Force',cat:'Defence',state:'All India',posts:1167,qual:'Serving BSF personnel only',level:'Graduate',last:'2026-12-31',portal:'bsf.gov.in',status:'dept',note:'Departmental exam — not for general public.'},
+ {title:'UP Police Sub-Inspector (SI)',org:'UP Police Recruitment Board',cat:'Police',state:'Uttar Pradesh',posts:1668,qual:'Any Graduate, age 21–28',level:'Graduate',last:'2027-01-04',portal:'uppbpb.gov.in',status:'open',note:'Big state police vacancy.'},
+ {title:'NHPC Apprentice (Graduate/Diploma/ITI)',org:'NHPC Limited',cat:'Apprentice',state:'All India',posts:136,qual:'Graduate / Diploma / ITI',level:'ITI',last:'2027-01-05',portal:'nhpcindia.com',status:'open',note:'Training slots, not permanent job.'},
+ {title:'UPSC CBI Deputy SP (LDCE) 2027',org:'UPSC',cat:'Central',state:'All India',posts:14,qual:'Serving officers only',level:'Graduate',last:'2027-01-05',portal:'upsc.gov.in',status:'dept',note:'Departmental — not for general public.'},
+ {title:'MPPSC State Service Examination 2027 (Pre)',org:'MPPSC',cat:'State PSC',state:'Madhya Pradesh',posts:361,qual:'Any Graduate',level:'Graduate',last:'2027-01-08',portal:'mppsc.mp.gov.in',status:'open',note:'117 Naib Tehsildar, 22 DSP, 13 Deputy Collector. Prelims 7 Feb 2027.'},
+ {title:'CSIR-NML Technician',org:'CSIR-NML Jamshedpur',cat:'Central',state:'Jharkhand',posts:28,qual:'ITI / Diploma',level:'ITI',last:'2027-01-08',portal:'nmlindia.org',status:'open',note:''},
+ {title:'UP Police Constable',org:'UP Police Recruitment Board',cat:'Police',state:'Uttar Pradesh',posts:2954,qual:'12th Pass',level:'12th',last:'2027-01-10',portal:'uppbpb.gov.in',status:'open',note:'Largest police vacancy in this list.'},
+ {title:'UKSSSC Graduate Level Various Posts',org:'UKSSSC',cat:'State PSC',state:'Uttarakhand',posts:293,qual:'Any Graduate',level:'Graduate',last:'2027-01-10',portal:'sssc.uk.gov.in',status:'open',note:''},
+ {title:'IPPB Assistant Manager & Junior Associate (Deputation)',org:'India Post Payments Bank',cat:'Bank',state:'All India',posts:285,qual:'Deputation — serving staff',level:'Graduate',last:'2027-01-10',portal:'ippbonline.com',status:'dept',note:'Deputation only.'},
+ {title:'SBI Specialist Cadre Officer — Market Research / Process Analyst',org:'State Bank of India',cat:'Bank',state:'All India',posts:4,qual:'Graduate / PG as per post',level:'PG',last:'2027-01-11',portal:'sbi.co.in',status:'open',note:''},
+ {title:'BPSC Agriculture Assistant Director',org:'Bihar PSC',cat:'State PSC',state:'Bihar',posts:147,qual:'Agriculture Graduate',level:'Graduate',last:'2027-01-12',portal:'bpsc.bihar.gov.in',status:'open',note:''},
+ {title:'UIIC Assistant',org:'United India Insurance',cat:'PSU',state:'All India',posts:400,qual:'Any Graduate',level:'Graduate',last:'2027-01-14',portal:'uiic.co.in',status:'open',note:''},
+ {title:'UP Police SI Confidential / ASI Clerk, Accounts',org:'UP Police Recruitment Board',cat:'Police',state:'Uttar Pradesh',posts:151,qual:'Graduate + typing',level:'Graduate',last:'2027-01-17',portal:'uppbpb.gov.in',status:'open',note:''},
+ {title:'Gujarat High Court Stenographer Grade-II',org:'High Court of Gujarat',cat:'Court',state:'Gujarat',posts:231,qual:'Graduate + steno',level:'Graduate',last:'2027-01-20',portal:'gujarathighcourt.nic.in',status:'open',note:'English + Gujarati steno.'},
+ {title:'APSC Assistant Accounts Officer',org:'Assam PSC',cat:'State PSC',state:'Assam',posts:12,qual:'Commerce Graduate',level:'Graduate',last:'2027-01-20',portal:'apsc.nic.in',status:'open',note:''},
+ {title:'Eastern Railway Act Apprentice',org:'RRC Eastern Railway',cat:'Railway',state:'West Bengal',posts:3304,qual:'10th + ITI',level:'ITI',last:'2027-01-21',portal:'rrcer.org',status:'open',note:'Apprentice training — not permanent railway job.'},
+ {title:'Southern Railway GDCE — ALP, Technician, JE, NTPC',org:'RRC Southern Railway',cat:'Railway',state:'Tamil Nadu',posts:438,qual:'Serving railway staff',level:'Diploma',last:'2027-01-22',portal:'sr.indianrailways.gov.in',status:'dept',note:'Departmental GDCE only.'},
+ {title:'HPRCA Assistant Forest Guard',org:'HP Rajya Chayan Aayog',cat:'State PSC',state:'Himachal Pradesh',posts:468,qual:'12th Pass',level:'12th',last:'2027-01-27',portal:'hprca.hp.gov.in',status:'open',note:''},
+ {title:'PGIMER Chandigarh Group B & C',org:'PGIMER',cat:'Central',state:'Chandigarh (UT)',posts:47,qual:'As per post',level:'12th',last:'2027-01-30',portal:'pgimer.edu.in',status:'open',note:'Pharmacist, DEO, Security Guard etc.'},
+ {title:'UPSC Advt 16/2026 — Jr Scientific Officer + Veterinary Officer',org:'UPSC',cat:'Central',state:'All India',posts:17,qual:'As per post',level:'PG',last:'2027-02-03',portal:'upsc.gov.in',status:'upcoming',note:'Applications open 14 Jan 2027.'},
+ {title:'IBPS Clerk (CRP CSA-XVI) — indicative vacancies',org:'IBPS',cat:'Bank',state:'All India',posts:14353,qual:'Any Graduate',level:'Graduate',last:'',portal:'ibps.in',status:'upcoming',note:'Vacancies updated 23 Dec 2026; apply dates to be announced.'}];
+/* Auto pipeline: jobs.json is updated every 6h by GitHub Actions (pipeline/scrape_jobs.py) */
+fetch('jobs.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!Array.isArray(d.jobs))return;
+ const key=j=>(j.title+'|'+j.org).toLowerCase();const seen=new Set(GOVT_JOBS.map(key));
+ d.jobs.forEach(j=>{if(!seen.has(key(j))){GOVT_JOBS.push(j);seen.add(key(j))}});
+ window.__jobsUpdated=d.updated||'';
+}).catch(()=>{});
+const JOB_CATS=['All','Closing Soon','Central','State PSC','Police','Bank','Railway','Defence','PSU','Education','Court','Apprentice'];
+BUILDERS['govt-jobs']=el=>{
+ const daysLeft=d=>{if(!d)return null;const[y,m,dd]=d.split('-').map(Number);const t=new Date();
+  return Math.round((new Date(y,m-1,dd)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+ const fmtDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
+ const open=GOVT_JOBS.filter(j=>j.status==='open'&&daysLeft(j.last)>=0);
+ const totalPosts=open.reduce((a,j)=>a+(j.posts||0),0);
+ el.innerHTML=`
+ <div class="result" style="text-align:center">
+  <b style="font-size:20px">📢 ${open.length} sarkari jobs open now · ${totalPosts.toLocaleString('en-IN')}+ posts</b><br>
+  <span class="muted small">Updated 28 Dec 2026 · Checked twice daily · Official links only · Dates can change — official portal is final</span>
+ </div>
+ <div id="jcatbar" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0"></div>
+ <div class="row">
+  <div><label>Search</label><input id="jq" placeholder="SSC, police, Bihar, bank, constable…"></div>
+  <div><label>State</label><select id="jstate"><option value="">All India + all states</option>
+   ${[...new Set(GOVT_JOBS.map(j=>j.state))].sort().map(s=>`<option>${s}</option>`).join('')}</select></div>
+  <div><label>My qualification</label><select id="jlevel"><option value="">Any</option>
+   <option>10th</option><option>12th</option><option>ITI</option><option>Diploma</option><option>Graduate</option><option>BTech</option><option>PG</option></select></div>
+  <div><label>Sort by</label><select id="jsort"><option value="date">Last date (soonest first)</option>
+   <option value="posts">Most posts first</option></select></div>
+ </div>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:600">
+  <input type="checkbox" id="jall" style="width:auto"> Also show upcoming + departmental-only jobs</label>
+ <div id="jlist"></div>
+ <p class="muted small">⚠️ Never pay anyone to fill your form or “confirm” your job. Apply only on the official portal linked here.</p>`;
+ let cat='All';const list=el.querySelector('#jlist'),bar=el.querySelector('#jcatbar');
+ const countFor=c=>c==='All'?open.length:c==='Closing Soon'?open.filter(j=>daysLeft(j.last)<=7).length:open.filter(j=>j.cat===c).length;
+ const renderBar=()=>{bar.innerHTML='';JOB_CATS.forEach(c=>{const n=countFor(c);if(c!=='All'&&!n)return;
+  const b=document.createElement('button');b.className=c===cat?'':'secondary';
+  b.textContent=`${c==='Closing Soon'?'🔥 ':''}${c} (${n})`;
+  b.onclick=()=>{cat=c;renderBar();render()};bar.append(b)})};
+ const card=j=>{const d=daysLeft(j.last);const c=document.createElement('div');c.className='result';
+  const urg=j.status!=='open'?'':d===0?'🔥 <b style="color:#ff7b7b">Closing TODAY</b>':d<=3?`🔥 <b style="color:#ffb86b">${d} days left</b>`:d<=7?`⏰ ${d} days left`:`${d} days left`;
+  c.innerHTML=`<span class="sample">${esc(j.cat)}</span> <span class="muted small">${esc(j.state)}${j.status==='dept'?' · DEPARTMENTAL ONLY':j.status==='upcoming'?' · UPCOMING':j.status==='auto'?' · 🤖 AUTO-DISCOVERED — VERIFY ON PORTAL':''}</span>\n`+
+  `<b style="font-size:18px">${esc(j.title)}</b>\n${esc(j.org)}\n`+
+  `👥 Posts: <b>${j.posts?j.posts.toLocaleString('en-IN'):'Check notice'}</b> · 🎓 ${esc(j.qual)}\n`+
+  (j.last?`📅 Last date: <b>${fmtDate(j.last)}</b> · ${urg}\n`:'📅 Last date: <b>to be announced</b>\n')+
+  (j.note?`<span class="muted">${esc(j.note)}</span>\n`:'')+'\n';
+  const a=document.createElement('a');a.href='https://'+j.portal;a.target='_blank';a.rel='noopener';
+  a.innerHTML='<button>Apply on official site ↗</button>';
+  const b=document.createElement('button');b.className='secondary';b.textContent='📸 Photo + Signature ready karo';
+  b.onclick=()=>openTool('state-presets');
+  const g=document.createElement('button');g.className='secondary';g.textContent='🎂 Age check';
+  g.onclick=()=>openTool('age-check');
+  const w=document.createElement('a');w.target='_blank';w.rel='noopener';
+  w.href='https://wa.me/?text='+encodeURIComponent(`Sarkari job: ${j.title} — ${j.posts||''} posts, last date ${j.last?fmtDate(j.last):'TBA'}. Official apply: https://${j.portal} (via FormBharo)`);
+  w.innerHTML='<button class="secondary">Share on WhatsApp</button>';
+  c.append(a,document.createTextNode(' '),b,document.createTextNode(' '),g,document.createTextNode(' '),w);return c};
+ const render=()=>{const q=el.querySelector('#jq').value.toLowerCase(),st=el.querySelector('#jstate').value,
+   lv=el.querySelector('#jlevel').value,sort=el.querySelector('#jsort').value,showAll=el.querySelector('#jall').checked;
+  let jobs=GOVT_JOBS.filter(j=>(showAll||j.status==='open')&&daysLeft(j.last)!==null?daysLeft(j.last)>=0||!j.last:true)
+   .filter(j=>(showAll||j.status==='open'||j.status==='auto'))
+   .filter(j=>cat==='All'||(cat==='Closing Soon'?daysLeft(j.last)<=7&&j.status==='open':j.cat===cat))
+   .filter(j=>!st||j.state===st||j.state==='All India')
+   .filter(j=>!lv||j.level===lv)
+   .filter(j=>JSON.stringify(j).toLowerCase().includes(q));
+  jobs.sort((a,b)=>sort==='posts'?(b.posts||0)-(a.posts||0):(a.last||'9999')<(b.last||'9999')?-1:1);
+  list.innerHTML=jobs.length?`<p class="muted"><b>${jobs.length} job${jobs.length>1?'s':''}</b> ${cat==='All'?'': 'in '+esc(cat)}${st?' · '+esc(st)+' + All India':''}${lv?' · '+esc(lv):''}</p>`:'<p>No jobs match these filters. Clear search or pick another category.</p>';
+  if(cat==='All'&&sort==='date'&&!q){
+   const groups=[['🔥 Closing in 3 days',j=>daysLeft(j.last)<=3&&j.status==='open'],
+    ['⏰ Closing this week',j=>daysLeft(j.last)>3&&daysLeft(j.last)<=7&&j.status==='open'],
+    ['📅 Open — apply this month',j=>daysLeft(j.last)>7&&j.status==='open'],
+    ['🔜 Upcoming / departmental',j=>j.status!=='open']];
+   groups.forEach(([name,fn])=>{const g=jobs.filter(fn);if(!g.length)return;
+    const h=document.createElement('h3');h.textContent=`${name} (${g.length})`;list.append(h);
+    g.forEach(j=>list.append(card(j)))});
+  }else jobs.forEach(j=>list.append(card(j)))};
+ ['#jq','#jstate','#jlevel','#jsort','#jall'].forEach(s=>el.querySelector(s).addEventListener('input',render));
+ renderBar();render();
+};
+
+setSection(section);
+</script>
+</body></html>
