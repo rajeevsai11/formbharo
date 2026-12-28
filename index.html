@@ -801,7 +801,7 @@ function renderMySpace(){
   <span class="muted">✅ <b>${mine.length} jobs</b> tumhare liye open hain${closing.length?` · 🔥 <b>${closing.length} closing in 7 days</b>`:''}${newAuto?` · 🆕 ${newAuto} naye auto-discovered`:''} · 🎒 Form pack ${packDone}/4 ready</span>
   <div style="margin:12px 0">${mine.slice(0,5).map(j=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)">
     ✅ <b>${esc(j.title)}</b> <span class="muted small">${esc(j.org)} · ${j.posts?j.posts.toLocaleString('en-IN')+' posts · ':''}${daysTo(j.last)<=3?'🔥 ':''}${daysTo(j.last)} days left</span>
-    <a href="${j.apply_url||('https://'+j.portal)}" target="_blank" rel="noopener"><button style="padding:6px 12px">Apply ↗</button></a></div>`).join('')||'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>'}</div>
+    <a href="${j.apply_url||('https://'+j.portal)}" target="_blank" rel="noopener"><button style="padding:6px 12px">Apply ↗</button></a></div>`).join('')${mine.length>5?`<div class="muted small" style="padding:6px 0">+ ${mine.length-5} aur eligible jobs — Saare jobs me dekho ↓</div>`:''}||'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>'}</div>
   <div style="display:flex;flex-wrap:wrap;gap:8px">${packItems.map(([k,label,tool])=>
    `<button class="${pr.pack&&pr.pack[k]?'':'secondary'}" data-pack="${k}" data-tool="${tool}">${pr.pack&&pr.pack[k]?'✅':'⬜'} ${label}</button>`).join('')}
    <button class="secondary" onclick="openTool('govt-jobs')">📢 Saare jobs dekho</button></div>
