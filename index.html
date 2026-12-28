@@ -76,22 +76,8 @@ footer{max-width:1180px;margin:auto;padding:24px 18px 44px;color:var(--muted);li
 @media(max-width:640px){.stats{display:grid;grid-template-columns:1fr 1fr}.kits{grid-template-columns:1fr}}{#workspace{padding:18px}.controls{top:61px}.controls button{padding:10px 12px}header{padding-top:36px}.navlink{display:none}}
 </style></head><body>
 <nav><div class="in"><div class="logo"><div class="mark">📝</div>Form<span>Bharo</span></div><div class="sp"></div>
-<a class="navlink" href="#jobs" onclick="setSection('jobs')">Sarkari Jobs</a>
+<span class="muted small">Sarkari jobs + form tools · free</span>
 <button onclick="setSection('jobs');openTool('govt-jobs')">Live Jobs →</button></div></nav>
-<header>
-<span class="badge"><i></i> Live · Auto-updated every 6 hours</span>
-<h1>Sarkari form bharo.<br><span class="grad">Tension khatm.</span></h1>
-<p class="sub">Every govt job, form-ready photo &amp; signature, age and certificate checks for all 28 states + 8 UTs — free, no sign-up, and your files never leave your phone.</p>
-<div class="stats">
-<div class="stat"><b>17</b><span>free tools</span></div>
-<div class="stat"><b>36</b><span>states + UTs covered</span></div>
-<div class="stat"><b>6 hrs</b><span>auto job updates</span></div>
-<div class="stat"><b>₹0</b><span>no sign-up, no upload</span></div>
-</div>
-<div class="kits">
- <button id="kit-jobs" class="kit" onclick="setSection('jobs')">🇮🇳 Sarkari Job Kit<small>17 tools · Live govt jobs + SSC, UPSC, State PSC, Police, Teacher forms</small></button>
-</div>
-</header>
 <main>
 <div class="controls">
 <input id="search" type="search" aria-label="Search tools" placeholder="🔍 Search tools — signature, photo, age, jobs…">
@@ -148,10 +134,21 @@ let favs=JSON.parse(localStorage.getItem('jobkit-favs')||'[]'),filter='all';
 let section='jobs';
 const inSection=t=>(t.cat==='india'||t.cat==='state');
 function setSection(sec){section=sec;filter='all';history.replaceState(null,'','#'+sec);
- document.querySelector('#kit-jobs').className='kit'+(sec==='jobs'?'':' secondary');
+ 
  
  document.querySelector('#workspace').style.display='none';renderFilters();renderGrid()}
 function renderFilters(){filter='all'}
+function renderGrid(){
+ const q=($('#search').value||'').toLowerCase();
+ const list=TOOLS.filter(inSection).filter(t=>!q||(t.name+' '+t.desc).toLowerCase().includes(q));
+ $('#grid').innerHTML=list.length?list.map((t,i)=>`
+  <article class="card" style="animation-delay:${i*30}ms" onclick="openTool('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openTool('${t.id}')">
+   <button class="fav" aria-label="Favourite" onclick="event.stopPropagation();toggleFav('${t.id}')">${favs.includes(t.id)?'★':'☆'}</button>
+   <div class="icon">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
+   <div class="go">Open →</div></article>`).join('')
+ :'<p class="muted">No tool matches. Try "photo", "signature", "age" or "jobs".</p>';
+}
+
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('jobkit-favs',JSON.stringify(favs));renderGrid()}
 $('#search').addEventListener('input',renderGrid);
 
