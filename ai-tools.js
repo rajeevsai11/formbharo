@@ -2,9 +2,6 @@
    Depends on globals from index.html: BUILDERS, resultBox, esc, download.
    All tools run locally; sample text is labelled SAMPLE. */
 if(typeof SKILLS==='undefined'){var SKILLS_PLACEHOLDER=1}
-var SKILLS=typeof SKILLS!=='undefined'?SKILLS:['python','java','javascript','typescript','react','node.js','sql','postgresql','mongodb','aws','azure','gcp','docker','kubernetes','git','linux','machine learning','deep learning','nlp','computer vision','llm','large language models','rag','langchain','llamaindex','vector database','pinecone','faiss','chromadb','embeddings','transformers','pytorch','tensorflow','scikit-learn','pandas','numpy','fastapi','flask','django','rest api','graphql','microservices','system design','data structures','algorithms','prompt engineering','fine-tuning','lora','hugging face','openai','agents','langgraph','mlops','airflow','spark','kafka','redis','elasticsearch','ci/cd','testing','statistics','a/b testing','power bi','tableau','excel'];
-var findSkills=typeof findSkills!=='undefined'?findSkills:t=>{const low=' '+t.toLowerCase()+' ';return SKILLS.filter(s=>low.includes(s))};
-/* ---------- AI JOB TOOLS ---------- */
 const SAMPLE_JD='We need an AI Engineer with Python, LangChain, RAG, vector database, FastAPI, Docker and AWS. 3+ years experience. Experience with embeddings, prompt engineering and REST API required.';
 const SAMPLE_RESUME='Software engineer skilled in Python, JavaScript, React, SQL, Git and REST API. Built dashboards and automation tools.';
 BUILDERS['ats']=el=>{
