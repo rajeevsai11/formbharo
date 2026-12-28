@@ -47,7 +47,7 @@ button.active{background:var(--saffron);color:#431407}
 .card h3{margin:15px 0 7px;font-size:18px;letter-spacing:-.01em}.card p{color:var(--muted);line-height:1.55;margin:0;font-size:14px}
 .card .go{margin-top:15px;font-weight:900;color:var(--green);font-size:14px}
 .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:900}
-.fav{float:right;background:transparent;color:var(--saffron);padding:2px 6px;font-size:19px;box-shadow:none}
+.fav{float:right;background:transparent;color:#b45309;padding:2px 6px;font-size:19px;box-shadow:none}
 #workspace{scroll-margin-top:150px;display:none;margin-top:20px;background:var(--paper);border:1.5px solid #c9d8c5;border-radius:26px;padding:28px;box-shadow:0 24px 50px rgba(20,33,61,.12)}
 #workspace h2{font-family:Georgia,serif;margin:6px 0;font-size:34px;letter-spacing:-.01em}
 .muted{color:var(--muted);line-height:1.6}.small{font-size:13px}
@@ -58,7 +58,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;font-wei
 #myspace .muted{color:#bbf7d0}#myspace label{color:#bbf7d0}
 #myspace button{background:#fbbf24;color:#431407;box-shadow:0 8px 18px rgba(245,158,11,.35)}
 #myspace button.secondary{background:rgba(255,255,255,.12);color:#f0fdf4;border:1.5px solid rgba(255,255,255,.35)}
-#myspace button.ghost{color:#bbf7d0;border-color:rgba(255,255,255,.35)}
+#myspace button.ghost{background:transparent;color:#f0fdf4;border:1.5px solid rgba(255,255,255,.5);box-shadow:none}
 .result:empty{display:none}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .chip{background:#ecfdf5;border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:13px}
 .chip.miss{background:#fff1f2;color:#9f1239}.chip.ok{background:#ecfdf5;color:var(--green)}
@@ -688,7 +688,7 @@ let GOVT_JOBS=[
 fetch('jobs.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||!Array.isArray(d.jobs))return;
  const key=j=>(j.title+'|'+j.org).toLowerCase();const seen=new Set(GOVT_JOBS.map(key));
- d.jobs.forEach(j=>{if(!seen.has(key(j))){GOVT_JOBS.push(j);seen.add(key(j))}});
+ d.jobs.forEach(j=>{if(/{{|}}|translate/.test(j.title||''))return;if(!seen.has(key(j))){GOVT_JOBS.push(j);seen.add(key(j))}});
  window.__jobsUpdated=d.updated||'';renderMySpace();
 }).catch(()=>{});
 const JOB_CATS=['All','Closing Soon','Central','State PSC','Police','Bank','Railway','Defence','PSU','Education','Court','Apprentice'];
