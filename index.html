@@ -89,7 +89,7 @@ footer{max-width:1120px;margin:auto;padding:26px 18px 48px;color:var(--muted);li
 <section id="workspace"></section>
 <div class="grid" id="grid"></div>
 </main>
-<footer><b>Important:</b> FormBharo is independent — not a government website. Exam presets are indicative; verify size/KB, dates and eligibility in the official notification. Auto-discovered jobs are labelled and unverified until checked on the official portal. Files are processed in your browser and never uploaded; only your profile, favourites, saved jobs and form-pack ticks are stored in this browser (localStorage). <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · © 2026 FormBharo</footer>
+<footer><b>Important:</b> FormBharo is independent — not a government website. Exam presets are indicative; verify size/KB, dates and eligibility in the official notification. Auto-discovered jobs are labelled and unverified until checked on the official portal. Files are processed in your browser and never uploaded; only your profile, favourites, saved jobs and form-pack ticks are stored in this browser (localStorage). <button type="button" onclick="clearMyData()" style="margin-left:8px;padding:4px 10px;font-size:13px">Clear my data</button> <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · © 2026 FormBharo</footer>
 <script>
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -147,7 +147,7 @@ function renderGrid(){
  const q=($('#search').value||'').toLowerCase();
  const list=TOOLS.filter(inSection).filter(t=>!q||(t.name+' '+t.desc).toLowerCase().includes(q));
  $('#grid').innerHTML=list.length?list.map((t,i)=>`
-  <article class="card" style="animation-delay:${i*30}ms" onclick="openTool('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openTool('${t.id}')">
+  <article class="card" style="animation-delay:${i*30}ms" onclick="openTool('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('${t.id}')}">
    <button class="fav" aria-label="Favourite" onclick="event.stopPropagation();toggleFav('${t.id}')">${favs.includes(t.id)?'★':'☆'}</button>
    <div class="icon">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
    <div class="go">Open →</div></article>`).join('')
@@ -611,13 +611,17 @@ const getSaved=()=>{try{return JSON.parse(localStorage.getItem('fb-saved-jobs')|
 function toggleSaveJob(j){let sv=getSaved();const k=jobKey(j);
  sv=sv.includes(k)?sv.filter(x=>x!==k):[...sv,k];
  localStorage.setItem('fb-saved-jobs',JSON.stringify(sv));renderMySpace();return sv.includes(k)}
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function clearMyData(){if(!confirm('Delete your profile, saved jobs, favourites and form-pack progress from this browser? This cannot be undone.'))return;['fb-profile','fb-saved-jobs','jobkit-favs','fb-lastvisit'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
 function downloadICS(j){if(!j.last)return;
  const dt=j.last.replace(/-/g,'');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FormBharo//EN','BEGIN:VEVENT',
  'UID:'+dt+'-'+Math.abs([...jobKey(j)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))+'@formbharo',
- 'DTSTART;VALUE=DATE:'+dt,'SUMMARY:Last date: '+j.title,
- 'DESCRIPTION:Apply on official site: https://'+j.portal+' (via FormBharo)',
- 'BEGIN:VALARM','TRIGGER:-P2D','ACTION:DISPLAY','DESCRIPTION:2 days left: '+j.title,'END:VALARM',
+ 'DTSTAMP:'+stamp,
+ 'DTSTART;VALUE=DATE:'+dt,'SUMMARY:'+icsEsc('Last date: '+j.title),
+ 'DESCRIPTION:'+icsEsc('Apply on official site: '+(safeApplyUrl(j)!=='#'?safeApplyUrl(j):'https://'+j.portal)+' (via FormBharo)'),
+ 'BEGIN:VALARM','TRIGGER:-P2D','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('2 days left: '+j.title),'END:VALARM',
  'END:VEVENT','END:VCALENDAR'].join('\r\n');
  download(new Blob([ics],{type:'text/calendar'}),'formbharo-reminder.ics')}
 
