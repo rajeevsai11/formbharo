@@ -82,7 +82,6 @@ footer{max-width:1120px;margin:auto;padding:26px 18px 48px;color:var(--muted);li
 </section>
 <section id="myspace"></section>
 <div class="seclabel">Tools</div><h2 class="sectitle">Form ready karo, 2 minute me</h2>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px"><button onclick="setSection('jobs')">🇮🇳 Sarkari Job Kit</button><button class="secondary" onclick="setSection('ai')">🤖 AI Career Kit</button></div>
 <div class="controls">
 <input id="search" type="search" aria-label="Search tools" placeholder="🔍 Search tools — signature, photo, age, jobs…">
 
@@ -92,6 +91,7 @@ footer{max-width:1120px;margin:auto;padding:26px 18px 48px;color:var(--muted);li
 </main>
 <footer><b>Important:</b> FormBharo is independent — not a government website. Exam presets are indicative; verify size/KB, dates and eligibility in the official notification. Auto-discovered jobs are labelled and unverified until checked on the official portal. Files are processed in your browser and never uploaded; only your profile, favourites, saved jobs and form-pack ticks are stored in this browser (localStorage). <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · © 2026 FormBharo</footer>
 <script>
+
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtKB=b=>b<1024?b+' B':(b/1024).toFixed(1)+' KB';
@@ -117,8 +117,6 @@ async function blobUnderKB(canvas,targetKB){
   }
   return null;
 }
-const SKILLS=['python','java','javascript','typescript','react','node.js','sql','postgresql','mongodb','aws','azure','gcp','docker','kubernetes','git','linux','machine learning','deep learning','nlp','computer vision','llm','large language models','rag','langchain','llamaindex','vector database','pinecone','faiss','chromadb','embeddings','transformers','pytorch','tensorflow','scikit-learn','pandas','numpy','fastapi','flask','django','rest api','graphql','microservices','system design','data structures','algorithms','prompt engineering','fine-tuning','lora','hugging face','openai','agents','langgraph','mlops','airflow','spark','kafka','redis','elasticsearch','ci/cd','testing','statistics','a/b testing','power bi','tableau','excel'];
-const findSkills=t=>{const low=' '+t.toLowerCase()+' ';return SKILLS.filter(s=>low.includes(s))};
 const TOOLS=[
 {id:'govt-jobs',cat:'state',icon:'📢',name:'Govt Jobs — Apply Now',desc:'Live sarkari vacancies with last dates and official apply links. Form bharo!'},
 {id:'exam-photo',cat:'india',icon:'🪪',name:'Exam Photo Resizer',desc:'SSC, UPSC, IBPS, NEET, JEE photo presets with exact pixel + KB limits.'},
@@ -136,23 +134,11 @@ const TOOLS=[
 {id:'form-terms',cat:'state',icon:'🗣️',name:'Form Terms in Your Language',desc:'Common application-form words in Telugu, Hindi, Tamil and 9 more languages.'},
 {id:'pay-matrix',cat:'state',icon:'🏦',name:'Govt Pay Matrix Calculator',desc:'7th CPC level pay + DA + HRA estimate for state/central jobs.'},
 {id:'otr-checklist',cat:'state',icon:'🪪',name:'State OTR Profile Checklist',desc:'One Time Registration documents and steps for state PSC portals.'},
-{id:'reservation',cat:'state',icon:'⚖️',name:'Reservation Eligibility Guide',desc:'Home-state vs other-state reservation rules, explained simply.'},
-{id:'ats',cat:'ai',icon:'🎯',name:'ATS Keyword Checker',desc:'Resume vs JD skill match, locally.'},
-{id:'jd',cat:'ai',icon:'🔍',name:'JD Skill Extractor',desc:'Skills hidden in a job description.'},
-{id:'token-cost',cat:'ai',icon:'🧮',name:'LLM Token + Cost Calculator',desc:'Estimate tokens and cost from pasted text.'},
-{id:'context',cat:'ai',icon:'📏',name:'Context Window Visualizer',desc:'See how text fills a context window.'},
-{id:'rag',cat:'ai',icon:'🧩',name:'RAG Chunking Visualizer',desc:'Chunk size and overlap, visualised.'},
-{id:'embedding',cat:'ai',icon:'🧭',name:'Embedding Similarity Playground',desc:'Toy vectors for learning similarity.'},
-{id:'prompt',cat:'ai',icon:'✍️',name:'Prompt Builder',desc:'Structured prompts in seconds.'},
-{id:'json-schema',cat:'ai',icon:'🧾',name:'JSON Schema Generator',desc:'Schema from sample JSON.'},
-{id:'ctc',cat:'ai',icon:'💰',name:'CTC to In-Hand Calculator',desc:'India salary estimate, new regime.'},
-{id:'notice',cat:'ai',icon:'📅',name:'Notice Period Buyout Calculator',desc:'Buyout cost estimate.'},
-{id:'linkedin',cat:'ai',icon:'🖼️',name:'LinkedIn Headline + Banner',desc:'Headline ideas and banner maker.'},
-{id:'interview',cat:'ai',icon:'🎤',name:'Interview Prep Generator',desc:'Questions from a JD.'}];
+{id:'reservation',cat:'state',icon:'⚖️',name:'Reservation Eligibility Guide',desc:'Home-state vs other-state reservation rules, explained simply.'}];
 let favs=[];try{favs=JSON.parse(localStorage.getItem('jobkit-favs')||'[]')}catch(e){favs=[]}let filter='all';
 let section='jobs';
-const inSection=t=>section==='ai'?t.cat==='ai':(t.cat==='india'||t.cat==='state');
-function setSection(sec){section=sec;filter='all';history.replaceState(null,'','#'+sec);
+const inSection=t=>(t.cat==='india'||t.cat==='state');
+function setSection(sec){section='jobs';filter='all';history.replaceState(null,'','#jobs');
  
  
  document.querySelector('#workspace').style.display='none';renderFilters();renderGrid()}
@@ -682,8 +668,8 @@ function renderMySpace(){
  const packItems=[['photo','📸 Photo ready','exam-photo'],['sign','✍️ Signature ready','signature'],['cert','📋 Certificates','cert-checklist'],['age','🎂 Age check','age-check']];
  const packDone=packItems.filter(([k])=>pr.pack&&pr.pack[k]).length;
  const savedJobs=GOVT_JOBS.filter(j=>getSaved().includes(jobKey(j))&&daysTo(j.last)>=0).sort((a,b)=>daysTo(a.last)-daysTo(b.last));
- const savedHtml=savedJobs.length?'<div style="margin:14px 0"><b>⭐ Tumhare saved jobs</b>'+savedJobs.map(j=>'<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.2)">'+esc(j.title)+' <span class="muted small">'+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener noreferrer"><button style="padding:5px 11px">Apply ↗</button></a></div>').join('')+'</div>':'';
- const mineHtml=mine.length?mine.slice(0,5).map(j=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)">🎯 <b>'+esc(j.title)+'</b> <span class="muted small">'+esc(j.org)+' · '+(j.posts?j.posts.toLocaleString('en-IN')+' posts · ':'')+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+(j.apply_url||('https://'+j.portal))+'" target="_blank" rel="noopener noreferrer"><button style="padding:6px 12px">Apply ↗</button></a></div>').join('')+(mine.length>5?'<div class="muted small" style="padding:6px 0">+ '+(mine.length-5)+' aur matching jobs — Saare jobs me dekho</div>':''):'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>';
+ const savedHtml=savedJobs.length?'<div style="margin:14px 0"><b>⭐ Tumhare saved jobs</b>'+savedJobs.map(j=>'<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.2)">'+esc(j.title)+' <span class="muted small">'+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+safeApplyUrl(j)+'" target="_blank" rel="noopener noreferrer"><button style="padding:5px 11px">Apply ↗</button></a></div>').join('')+'</div>':'';
+ const mineHtml=mine.length?mine.slice(0,5).map(j=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)">🎯 <b>'+esc(j.title)+'</b> <span class="muted small">'+esc(j.org)+' · '+(j.posts?j.posts.toLocaleString('en-IN')+' posts · ':'')+(daysTo(j.last)<=3?'🔥 ':'')+daysTo(j.last)+' days left</span> <a href="'+safeApplyUrl(j)+'" target="_blank" rel="noopener noreferrer"><button style="padding:6px 12px">Apply ↗</button></a></div>').join('')+(mine.length>5?'<div class="muted small" style="padding:6px 0">+ '+(mine.length-5)+' aur matching jobs — Saare jobs me dekho</div>':''):'<span class="muted">Abhi tumhare profile ke liye open job nahi — naye jobs har 6 ghante check hote hain.</span>';
  el.innerHTML=`<div class="result" style="border:1px solid var(--lime)">
   <b style="font-size:20px">👋 Namaste ${esc(pr.name)} — ${esc(pr.state)} · ${esc(pr.level)} · ${esc(pr.cat)}</b>
   <button class="ghost" id="p-edit" style="float:right">Edit</button><br>
@@ -712,5 +698,4 @@ renderMySpace();
 const __deep=location.hash;setSection(section);
 if(__deep.startsWith('#tool-')){const tid=__deep.slice(6);const tryOpen=()=>{if(TOOLS.some(t=>t.id===tid)&&BUILDERS[tid])openTool(tid)};tryOpen();window.addEventListener('load',tryOpen)}
 </script>
-<script src="ai-tools.js"></script>
 </body></html>

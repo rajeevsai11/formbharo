@@ -1,4 +1,6 @@
-# India + AI Job Kit
+# FormBharo
+
+FormBharo is now the product: free sarkari form tools and a govt jobs board. The AI Career Kit has been removed (ai-tools.js deleted).
 
 20 free in-browser tools for Indian exam forms and SDE → AI job seekers.
 Single static `index.html`, no backend, no database, no file uploads — all processing happens on the user's device, so hosting is effectively free (Cloudflare Pages recommended for commercial use; Vercel Hobby is non-commercial only).
